@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { useStore } from './hooks/useStore';
 import { LoginScreen } from './features/auth/LoginScreen';
-import { logout, saveAppData } from './api/drive';
+import { logout, saveAppData, isAuthError, authHeaders } from './api/drive';
 import { SalesScreen } from './features/sales/SalesScreen';
 import { ExpensesScreen } from './features/expenses/ExpensesScreen';
 import { PurchasesScreen } from './features/purchases/PurchasesScreen';
@@ -26,6 +26,7 @@ function App() {
   });
 
   const [saveStatus, setSaveStatus] = useState<'saved' | 'saving' | 'unsaved' | 'error'>('saved');
+  const [saveAuthError, setSaveAuthError] = useState(false);
   const [isManagingSubscription, setIsManagingSubscription] = useState(false);
   const isInitialLoad = useRef(true);
   const autoSaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -58,8 +59,8 @@ function App() {
     try {
       const response = await fetch('/api/create-portal', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: userEmail }),
+        headers: authHeaders(),
+        body: JSON.stringify({}),
       });
       const data = await response.json();
       if (data.url) {
@@ -77,6 +78,19 @@ function App() {
     }
   };
 
+  const doSave = async (data: NonNullable<typeof appData>) => {
+    setSaveStatus('saving');
+    try {
+      await saveAppData(data);
+      setSaveAuthError(false);
+      setSaveStatus('saved');
+    } catch (error) {
+      console.error('自動保存に失敗しました:', error);
+      setSaveAuthError(isAuthError(error));
+      setSaveStatus('error');
+    }
+  };
+
   useEffect(() => {
     if (!appData) return;
 
@@ -91,15 +105,8 @@ function App() {
       clearTimeout(autoSaveTimer.current);
     }
 
-    autoSaveTimer.current = setTimeout(async () => {
-      setSaveStatus('saving');
-      try {
-        await saveAppData(appData);
-        setSaveStatus('saved');
-      } catch (error) {
-        console.error('自動保存に失敗しました:', error);
-        setSaveStatus('error');
-      }
+    autoSaveTimer.current = setTimeout(() => {
+      void doSave(appData);
     }, 3000);
 
     return () => {
@@ -162,6 +169,14 @@ function App() {
   };
   */
 
+  // 現在年を中心に前後3年 + 保存済みデータの年 + 選択中の年
+  const thisYear = new Date().getFullYear();
+  const yearSet = new Set<number>();
+  for (let y = thisYear - 3; y <= thisYear + 3; y++) yearSet.add(y);
+  Object.keys(appData?.years ?? {}).forEach((k) => { if (/^\d{4}$/.test(k)) yearSet.add(Number(k)); });
+  if (/^\d{4}$/.test(currentYear)) yearSet.add(Number(currentYear));
+  const yearOptions = Array.from(yearSet).sort((a, b) => b - a).map(String);
+
   const renderSaveStatus = () => {
     switch (saveStatus) {
       case 'saved':
@@ -171,7 +186,16 @@ function App() {
       case 'unsaved':
         return <span className="text-gray-500 text-sm font-medium flex items-center">未保存</span>;
       case 'error':
-        return <span className="text-red-600 text-sm font-medium flex items-center">保存失敗</span>;
+        return (
+          <span className="text-red-600 text-sm font-medium flex items-center space-x-1">
+            <span>{saveAuthError ? 'ログイン期限切れ' : '保存失敗'}</span>
+            {saveAuthError ? (
+              <button onClick={handleLogout} className="underline whitespace-nowrap">再ログイン</button>
+            ) : (
+              <button onClick={() => appData && doSave(appData)} className="underline whitespace-nowrap">再試行</button>
+            )}
+          </span>
+        );
       default:
         return null;
     }
@@ -193,8 +217,9 @@ function App() {
                 onChange={(e) => setCurrentYear(e.target.value)}
                 className="block w-full pl-3 pr-8 py-1.5 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md border bg-white"
               >
-                <option value="2026">2026年</option>
-                <option value="2025">2025年</option>
+                {yearOptions.map((y) => (
+                  <option key={y} value={y}>{y}年</option>
+                ))}
               </select>
             </div>
             
@@ -208,7 +233,7 @@ function App() {
             </button>
             */}
             
-            <div className="w-24 flex justify-end">
+            <div className="min-w-24 flex justify-end">
               {renderSaveStatus()}
             </div>
             

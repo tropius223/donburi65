@@ -157,10 +157,31 @@ export const loadAppData = async (): Promise<AppData | null> => {
   return typeof response.result === 'string' ? JSON.parse(response.result) : response.result;
 };
 
+export class DriveSaveError extends Error {
+  status?: number;
+  constructor(message: string, status?: number) {
+    super(message);
+    this.name = 'DriveSaveError';
+    this.status = status;
+  }
+}
+
+/** 保存失敗が認証切れ(401)かどうか */
+export const isAuthError = (e: any): boolean =>
+  e?.status === 401 || e?.result?.error?.code === 401;
+
+/** サーバーAPI呼び出し用のヘッダー（Googleアクセストークンを付与） */
+export const authHeaders = (): Record<string, string> => {
+  const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+  const token = gapi?.client?.getToken?.()?.access_token ?? getStoredSession()?.token;
+  if (token) headers['Authorization'] = `Bearer ${token}`;
+  return headers;
+};
+
 export const saveAppData = async (data: AppData): Promise<void> => {
-  const fileId = await findFileId();
   const token = gapi.client.getToken()?.access_token;
-  if (!token) return;
+  if (!token) throw new DriveSaveError('認証トークンがありません。再ログインしてください。', 401);
+  const fileId = await findFileId();
 
   const metadata = { name: FILE_NAME, parents: fileId ? undefined : ['appDataFolder'] };
   const boundary = '-------314159265358979323846';
@@ -171,9 +192,12 @@ export const saveAppData = async (data: AppData): Promise<void> => {
                delimiter + 'Content-Type: application/json\r\n\r\n' + JSON.stringify(data) + close_delim;
 
   const url = fileId ? `https://www.googleapis.com/upload/drive/v3/files/${fileId}?uploadType=multipart` : 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart';
-  await fetch(url, {
+  const res = await fetch(url, {
     method: fileId ? 'PATCH' : 'POST',
     headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': `multipart/related; boundary=${boundary}` },
     body
   });
+  if (!res.ok) {
+    throw new DriveSaveError(`Driveへの保存に失敗しました (HTTP ${res.status})`, res.status);
+  }
 };

@@ -1,10 +1,13 @@
 import Stripe from 'stripe';
+import { verifyGoogleEmail } from '../_lib/auth';
 
 interface Env {
   STRIPE_SECRET_KEY: string;
   VITE_STRIPE_PRICE_ID: string;
   UPSTASH_REDIS_REST_URL: string;
   UPSTASH_REDIS_REST_TOKEN: string;
+  GOOGLE_CLIENT_ID?: string;
+  VITE_GOOGLE_CLIENT_ID?: string;
 }
 
 export const onRequestPost = async ({ request, env }: { request: Request; env: Env }) => {
@@ -25,9 +28,14 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
   });
 
   try {
-    const body = await request.json() as { email?: string };
-    const email = body.email;
-    
+    const email = await verifyGoogleEmail(request, env);
+    if (!email) {
+      return new Response(JSON.stringify({ error: 'Unauthorized' }), {
+        status: 401,
+        headers: { 'Content-Type': 'application/json' }
+      });
+    }
+
     const url = new URL(request.url);
     const baseUrl = `${url.protocol}//${url.host}`;
 
@@ -39,9 +47,7 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
       cancel_url: `${baseUrl}/?payment=cancel`,
     };
 
-    if (email && typeof email === 'string' && email.includes('@')) {
-      sessionOptions.customer_email = email;
-    }
+    sessionOptions.customer_email = email;
 
     const session = await stripe.checkout.sessions.create(sessionOptions);
 
@@ -51,7 +57,7 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
     });
   } catch (error: any) {
     console.error('Stripe Session Error:', error.message);
-    return new Response(JSON.stringify({ error: error.message }), {
+    return new Response(JSON.stringify({ error: 'Internal server error' }), {
       status: 500,
       headers: { 'Content-Type': 'application/json' }
     });

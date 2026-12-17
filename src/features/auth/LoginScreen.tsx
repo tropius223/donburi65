@@ -45,13 +45,12 @@ export const LoginScreen: React.FC = () => {
       }
       setIsAuthenticated(true, email);
 
-      // --- GoogleアナリティクスにユーザーIDとログインイベントを送信 ---
-      ReactGA.set({ user_id: email });
+      // --- Googleアナリティクスにログインイベントを送信（個人情報は送らない） ---
       ReactGA.event({
         category: "Authentication",
         action: "Login"
       });
-      // --------------------------------------------------------------
+      // ------------------------------------------------------------------
 
     } catch (err: any) {
       console.error('Data load error:', err);

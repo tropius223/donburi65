@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useStore } from '../../hooks/useStore';
+import { authHeaders } from '../../api/drive';
 import { calculateSummary, calculateApportionedExpense } from '../../utils/accounting';
 
 // 開発用フラグ：帳票画面の編集時は true にし、本番公開時に false に戻してください
@@ -23,11 +24,11 @@ export const BlueReturnScreen: React.FC = () => {
     try {
       const response = await fetch('/api/check-subscription', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: userEmail, forceRefresh: force }),
+        headers: authHeaders(),
+        body: JSON.stringify({ forceRefresh: force }),
       });
       const data = await response.json();
-      setIsSubscribed(data.isSubscribed);
+      setIsSubscribed(data.isSubscribed === true);
     } catch (error) {
       console.error('課金確認エラー:', error);
       setIsSubscribed(false);
@@ -53,8 +54,8 @@ export const BlueReturnScreen: React.FC = () => {
     try {
       const response = await fetch('/api/create-checkout', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: userEmail }),
+        headers: authHeaders(),
+        body: JSON.stringify({}),
       });
       const data = await response.json();
       if (data.url) {
