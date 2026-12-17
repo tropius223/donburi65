@@ -15,6 +15,7 @@ export const BlueReturnScreen: React.FC = () => {
   const [isSubscribed, setIsSubscribed] = useState<boolean | null>(DEV_SKIP_SUBSCRIPTION_CHECK ? true : null);
   const [isLoading, setIsLoading] = useState(!DEV_SKIP_SUBSCRIPTION_CHECK);
   const [isProcessingPayment, setIsProcessingPayment] = useState(false);
+  const [deduction, setDeduction] = useState<number>(650000);
 
   const checkStatus = async (force = false) => {
     if (DEV_SKIP_SUBSCRIPTION_CHECK) return;
@@ -239,6 +240,57 @@ export const BlueReturnScreen: React.FC = () => {
     return new Intl.NumberFormat('ja-JP').format(num);
   };
 
+  // 青色申告特別控除後の所得（所得が上限。0未満にはしない）
+  const incomeBeforeDeduction = summary?.income || 0;
+  const incomeAfterDeduction = Math.max(0, incomeBeforeDeduction - deduction);
+  const appliedDeduction = Math.min(deduction, Math.max(0, incomeBeforeDeduction));
+
+  // 決算書CSV（BOM付きUTF-8）
+  const handleDownloadCsv = () => {
+    if (!isSubscribed) return;
+    const esc = (v: string | number) => `"${String(v).replace(/"/g, '""')}"`;
+    const rows: (string | number)[][] = [
+      ['損益計算書', `${currentYear}年`],
+      ['項目', '金額（円）'],
+      ['売上（収入）金額', totalSales],
+      ['期首商品棚卸高', currentYearData?.openingBalances['商品'] || 0],
+      ['仕入金額', calculatedPurchasesTotal],
+      ['期末商品棚卸高', summary?.closingInventory || 0],
+      ['売上原価', summary?.costOfSales || 0],
+      ['差引金額（売上総利益）', totalSales - (summary?.costOfSales || 0)],
+      ...([
+        ['租税公課', expenses.sozeiKouka], ['荷造運賃', expenses.nidzukuri], ['水道光熱費', expenses.suidouKounetsu],
+        ['旅費交通費', expenses.ryohiKoutsu], ['通信費', expenses.tsuushin], ['広告宣伝費', expenses.koukoku],
+        ['接待交際費', expenses.settai], ['損害保険料', expenses.songai], ['修繕費', expenses.shuuzen],
+        ['消耗品費', expenses.shomouhin], ['減価償却費', expenses.genkashoukyaku], ['福利厚生費', expenses.fukuri],
+        ['給料賃金', expenses.kyuuryou], ['外注工賃', expenses.gaichuu], ['利子割引料', expenses.rishi],
+        ['地代家賃', expenses.chidai], ['貸倒金', expenses.kashidaore], ['雑費', expenses.zappi],
+      ] as (string | number)[][]),
+      ['経費合計', expensesTotal],
+      ['青色申告特別控除前の所得金額', incomeBeforeDeduction],
+      [`青色申告特別控除額（${deduction / 10000}万円選択・適用額）`, appliedDeduction],
+      ['青色申告特別控除後の所得金額（目安）', incomeAfterDeduction],
+      [],
+      ['貸借対照表', `${currentYear}年`],
+      ['区分', '科目', '期首（円）', '期末（円）'],
+      ...bsAssets.map((i) => ['資産', i.name, i.start, i.end]),
+      ['資産', '合計', bsAssetsTotal.start, bsAssetsTotal.end],
+      ...bsLiabilities.map((i) => ['負債・資本', i.name, i.start, i.end]),
+      ['負債・資本', '青色申告特別控除前の所得金額', '', incomeBeforeDeduction],
+      ['負債・資本', '合計', bsLiabilitiesTotal.start, bsLiabilitiesTotal.end],
+    ];
+    const csv = rows.map((r) => r.map(esc).join(',')).join('\r\n');
+    const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `決算書_${currentYear}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
+
   const amountClass = !isSubscribed ? 'blur-amount' : '';
 
   // 早期リターンを最後に移動
@@ -350,6 +402,33 @@ export const BlueReturnScreen: React.FC = () => {
         
         <div className="container" style={{ marginTop: '30px' }}>
           <div id="contents" style={{ marginBottom: '80px' }}>
+
+            <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '12px' }}>
+              <button
+                type="button"
+                onClick={handleDownloadCsv}
+                disabled={!isSubscribed}
+                style={{ padding: '8px 16px', background: '#197f4a', color: '#fff', borderRadius: '6px', border: 'none', cursor: isSubscribed ? 'pointer' : 'not-allowed', opacity: isSubscribed ? 1 : 0.5 }}
+              >
+                決算書CSVをダウンロード（損益計算書・貸借対照表）
+              </button>
+            </div>
+
+            <details style={{ border: '1px solid #ccc', borderRadius: '6px', padding: '10px 14px', marginBottom: '20px', background: '#fcfaf2' }}>
+              <summary style={{ cursor: 'pointer', fontWeight: 'bold' }}>e-Tax（確定申告書等作成コーナー）への転記ガイド</summary>
+              <div style={{ marginTop: '8px', fontSize: '13px' }}>
+                <p style={{ margin: '4px 0' }}>この画面の並びは、国税庁「確定申告書等作成コーナー」の青色申告決算書の入力画面（月別の入力 → 売上・仕入の明細 → 損益計算書 → 貸借対照表）と対応しています。上から順に同じ項目へ入力してください。</p>
+                <ol style={{ margin: '4px 0', paddingLeft: '20px' }}>
+                  <li>作成コーナーで「所得税」→「青色申告決算書（一般用）」を選び、年分を指定します。</li>
+                  <li>「月別の入力」：本画面の月別売上・仕入金額を各月に入力します。</li>
+                  <li>「売上（収入）金額の明細」「仕入金額の明細」：取引先名と金額を入力します（登録番号・所在地は各自で入力）。</li>
+                  <li>「損益計算書の入力」：売上原価・経費の各項目（項目番号1〜33）を同じ番号の欄へ入力します。</li>
+                  <li>「貸借対照表（資産負債調）の入力」：資産の部・負債・資本の部の期首／期末を入力します。</li>
+                  <li>「青色申告特別控除前の所得金額」が本画面の値と一致することを確認し、控除額を選択します。</li>
+                </ol>
+                <p style={{ margin: '4px 0', color: '#666' }}>※ 作成コーナーの画面構成は年度により変わることがあります。最終的な内容は必ずご自身で確認してください。</p>
+              </div>
+            </details>
             
             {/* 1. 月別の入力 */}
             <div style={{ marginBottom: '40px' }}>
@@ -580,6 +659,24 @@ export const BlueReturnScreen: React.FC = () => {
                 <span className="input-wrap_total">
                   <input type="text" value={formatCurrency(summary?.income)} readOnly className={`text-align_right ${amountClass}`} style={{ fontSize: '130%', fontWeight: 'bold', padding: '6px', background: '#fff', border: '1px solid #197f4a', width: '160px', color: '#197f4a', textAlign: 'right' }} /> 円
                 </span>
+              </div>
+            </div>
+
+            <div className="l-calculation" style={{ padding: '12px 16px' }}>
+              <div style={{ fontWeight: 'bold', marginBottom: '8px' }}>青色申告特別控除後の所得金額（目安）</div>
+              <div style={{ marginBottom: '8px' }}>
+                <label htmlFor="blue-deduction">控除額の選択：</label>
+                <select id="blue-deduction" value={deduction} onChange={(e) => setDeduction(Number(e.target.value))} style={{ padding: '4px', border: '1px solid #ccc' }}>
+                  <option value={650000}>65万円</option>
+                  <option value={550000}>55万円</option>
+                  <option value={100000}>10万円</option>
+                </select>
+              </div>
+              <div>控除前の所得金額：<span className={amountClass}>{formatCurrency(incomeBeforeDeduction)}</span> 円</div>
+              <div>適用される控除額：<span className={amountClass}>{formatCurrency(appliedDeduction)}</span> 円（所得金額が上限）</div>
+              <div style={{ fontWeight: 'bold', color: '#197f4a' }}>控除後の所得金額：<span className={amountClass}>{formatCurrency(incomeAfterDeduction)}</span> 円</div>
+              <div style={{ fontSize: '11px', color: '#666', marginTop: '6px' }}>
+                ※ 参考表示です。控除額の適用可否（65万円はe-Tax提出や電子帳簿保存、複式簿記などの要件があります）は個別の状況により異なります。適用の判断は国税庁の案内を確認するか、税務署・税理士にご相談ください。
               </div>
             </div>
 
