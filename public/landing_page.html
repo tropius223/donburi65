@@ -78,6 +78,11 @@
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
         }
+
+        .faq-item .faq-answer { display: none; }
+        .faq-item:hover .faq-answer, .faq-item.pinned .faq-answer { display: block; }
+        .faq-item h3 { margin-bottom: 0; }
+        .faq-item:hover h3, .faq-item.pinned h3 { margin-bottom: 0.5rem; }
     </style>
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-FN1BE8RD7X"></script>
@@ -650,49 +655,49 @@
                 <h2 class="text-3xl font-bold mt-2 mb-4">よくある質問</h2>
             </div>
             <div class="space-y-6">
-                <div class="bg-gray-50 p-6 rounded-2xl border border-gray-200">
+                <div class="faq-item bg-gray-50 p-6 rounded-2xl border border-gray-200 cursor-pointer">
                     <h3 class="text-lg font-bold text-gray-900 mb-2">Q. 年収300万円以下の副業でも青色申告（65万円控除）は可能ですか？</h3>
-                    <p class="text-gray-600">A. はい、可能です。国税庁の通達改正により、収入金額に関わらず「記帳・帳簿の保存」があれば概ね事業所得として認められる指針が示されました。どんぶり帳簿は、この要件を満たす帳簿の作成をサポートします。</p>
+                    <p class="faq-answer text-gray-600">A. はい、可能です。国税庁の通達改正により、収入金額に関わらず「記帳・帳簿の保存」があれば概ね事業所得として認められる指針が示されました。どんぶり帳簿は、この要件を満たす帳簿の作成をサポートします。</p>
                 </div>
-                <div class="bg-gray-50 p-6 rounded-2xl border border-gray-200">
+                <div class="faq-item bg-gray-50 p-6 rounded-2xl border border-gray-200 cursor-pointer">
                     <h3 class="text-lg font-bold text-gray-900 mb-2">Q. 銀行口座やクレジットカードとの自動連携はありますか？</h3>
-                    <p class="text-gray-600">A. ありません。どんぶり帳簿は現預金の残高管理を行わず、すべて事業主貸・事業主借で処理する独自のアプローチを採用しているため、口座連携による残高合わせの手間自体を排除しています。</p>
+                    <p class="faq-answer text-gray-600">A. ありません。どんぶり帳簿は現預金の残高管理を行わず、すべて事業主貸・事業主借で処理する独自のアプローチを採用しているため、口座連携による残高合わせの手間自体を排除しています。</p>
                 </div>
-                <div class="bg-gray-50 p-6 rounded-2xl border border-gray-200">
+                <div class="faq-item bg-gray-50 p-6 rounded-2xl border border-gray-200 cursor-pointer">
                     <h3 class="text-lg font-bold text-gray-900 mb-2">Q. 入力したデータはどこに保存されますか？</h3>
-                    <p class="text-gray-600">A. お客様ご自身のGoogleドライブ内に保存されます。運営側のサーバーには財務データは一切保存されないため、安心してご利用いただけます。</p>
+                    <p class="faq-answer text-gray-600">A. お客様ご自身のGoogleドライブ内に保存されます。運営側のサーバーには財務データは一切保存されないため、安心してご利用いただけます。</p>
                 </div>
-                <div class="bg-gray-50 p-6 rounded-2xl border border-gray-200">
+                <div class="faq-item bg-gray-50 p-6 rounded-2xl border border-gray-200 cursor-pointer">
                     <h3 class="text-lg font-bold text-gray-900 mb-2">Q. 本当にずっと無料で使えますか？有料化の予定はありますか？</h3>
-                    <p class="text-gray-600">A. はい、永年無料です。有料プランはなく、有料化の予定もありません。</p>
+                    <p class="faq-answer text-gray-600">A. はい、永年無料です。有料プランはなく、有料化の予定もありません。</p>
                 </div>
-                <div class="bg-gray-50 p-6 rounded-2xl border border-gray-200">
+                <div class="faq-item bg-gray-50 p-6 rounded-2xl border border-gray-200 cursor-pointer">
                     <h3 class="text-lg font-bold text-gray-900 mb-2">Q. 副業が会社にバレないか不安です。</h3>
-                    <p class="text-gray-600">A. 所得20万円のラインに近づくと知らせるアラート機能があります。申告の際は、住民税の納付方法で「自分で納付（普通徴収）」を選ぶと副業分の住民税が給与から天引きされにくくなります。ただし就業規則の確認もあわせて行ってください。</p>
+                    <p class="faq-answer text-gray-600">A. 所得20万円のラインに近づくと知らせるアラート機能があります。申告の際は、住民税の納付方法で「自分で納付（普通徴収）」を選ぶと副業分の住民税が給与から天引きされにくくなります。ただし就業規則の確認もあわせて行ってください。</p>
                 </div>
-                <div class="bg-gray-50 p-6 rounded-2xl border border-gray-200">
+                <div class="faq-item bg-gray-50 p-6 rounded-2xl border border-gray-200 cursor-pointer">
                     <h3 class="text-lg font-bold text-gray-900 mb-2">Q. スマホだけで記帳できますか？</h3>
-                    <p class="text-gray-600">A. スマホで開くと売上・費用だけを入力できる専用ページが表示され、出先でも記帳できます。決算書の集計やe-Tax用ファイルの出力はパソコンでの操作がおすすめです。</p>
+                    <p class="faq-answer text-gray-600">A. スマホで開くと売上・費用だけを入力できる専用ページが表示され、出先でも記帳できます。決算書の集計やe-Tax用ファイルの出力はパソコンでの操作がおすすめです。</p>
                 </div>
-                <div class="bg-gray-50 p-6 rounded-2xl border border-gray-200">
+                <div class="faq-item bg-gray-50 p-6 rounded-2xl border border-gray-200 cursor-pointer">
                     <h3 class="text-lg font-bold text-gray-900 mb-2">Q. このアプリだけで確定申告の提出までできますか？</h3>
-                    <p class="text-gray-600">A. アプリから出力したe-Tax用ファイル（xtx）を、国税庁のe-Taxソフト（WEB版）に読み込んで提出できます。画面を見ながら入力する方向けの転記ガイドと、申告前セルフチェックも備えています。</p>
+                    <p class="faq-answer text-gray-600">A. アプリから出力したe-Tax用ファイル（xtx）を、国税庁のe-Taxソフト（WEB版）に読み込んで提出できます。画面を見ながら入力する方向けの転記ガイドと、申告前セルフチェックも備えています。</p>
                 </div>
-                <div class="bg-gray-50 p-6 rounded-2xl border border-gray-200">
+                <div class="faq-item bg-gray-50 p-6 rounded-2xl border border-gray-200 cursor-pointer">
                     <h3 class="text-lg font-bold text-gray-900 mb-2">Q. 開業届をまだ出していなくても使えますか？</h3>
-                    <p class="text-gray-600">A. 使えます。帳簿づけは開業届の前から始められます。青色申告をする場合は、開業届と青色申告承認申請書の提出が別途必要です（承認申請は原則その年の3月15日まで）。</p>
+                    <p class="faq-answer text-gray-600">A. 使えます。帳簿づけは開業届の前から始められます。青色申告をする場合は、開業届と青色申告承認申請書の提出が別途必要です（承認申請は原則その年の3月15日まで）。</p>
                 </div>
-                <div class="bg-gray-50 p-6 rounded-2xl border border-gray-200">
+                <div class="faq-item bg-gray-50 p-6 rounded-2xl border border-gray-200 cursor-pointer">
                     <h3 class="text-lg font-bold text-gray-900 mb-2">Q. 仕入や在庫がある事業でも使えますか？</h3>
-                    <p class="text-gray-600">A. どんぶり帳簿は固定資産と仕入のない事業向けです。仕入・棚卸の記録は最低限のみで、買掛金管理や在庫の自動増減、消費税・インボイスの税区分には対応していません。仕入が事業の中心の場合は、対応した会計ソフトの利用をおすすめします。</p>
+                    <p class="faq-answer text-gray-600">A. どんぶり帳簿は固定資産と仕入のない事業向けです。仕入・棚卸の記録は最低限のみで、買掛金管理や在庫の自動増減、消費税・インボイスの税区分には対応していません。仕入が事業の中心の場合は、対応した会計ソフトの利用をおすすめします。</p>
                 </div>
-                <div class="bg-gray-50 p-6 rounded-2xl border border-gray-200">
+                <div class="faq-item bg-gray-50 p-6 rounded-2xl border border-gray-200 cursor-pointer">
                     <h3 class="text-lg font-bold text-gray-900 mb-2">Q. 他社の会計ソフトから乗り換えられますか？</h3>
-                    <p class="text-gray-600">A. 他社ソフトのデータをそのまま移行する機能はありません。売上・費用はあらためて入力していただく形になります。どんぶり帳簿のデータ自体は、JSONバックアップ・復元や帳票CSV出力で持ち出せます。</p>
+                    <p class="faq-answer text-gray-600">A. 他社ソフトのデータをそのまま移行する機能はありません。売上・費用はあらためて入力していただく形になります。どんぶり帳簿のデータ自体は、JSONバックアップ・復元や帳票CSV出力で持ち出せます。</p>
                 </div>
-                <div class="bg-gray-50 p-6 rounded-2xl border border-gray-200">
+                <div class="faq-item bg-gray-50 p-6 rounded-2xl border border-gray-200 cursor-pointer">
                     <h3 class="text-lg font-bold text-gray-900 mb-2">Q. 使い方や税務について個別に相談できますか？</h3>
-                    <p class="text-gray-600">A. 個別の税務相談にはお答えできません。操作方法はマニュアルをご覧いただき、個別の税務判断は税務署や税理士へご相談ください。</p>
+                    <p class="faq-answer text-gray-600">A. 個別の税務相談にはお答えできません。操作方法はマニュアルをご覧いただき、個別の税務判断は税務署や税理士へご相談ください。</p>
                 </div>
             </div>
         </div>
@@ -941,6 +946,11 @@
           }
         });
       });
+    </script>
+    <script>
+        document.querySelectorAll('.faq-item').forEach(function (item) {
+            item.addEventListener('click', function () { item.classList.toggle('pinned'); });
+        });
     </script>
 </body>
 </html>
