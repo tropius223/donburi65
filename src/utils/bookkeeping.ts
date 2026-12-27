@@ -499,6 +499,148 @@ export const calculateMonthlySummary = (yearData: YearData): MonthlySummaryRow[]
   return rows;
 };
 
+
+/**
+ * 会社に知られやすい／税務調査で説明を求められやすいラインへの接近アラート。
+ * 一般的な制度情報の提示であり、個別の税務判断ではない。
+ */
+export const runThresholdAlerts = (yearData: YearData, currentYear: string): PreFilingCheckItem[] => {
+  const alerts: PreFilingCheckItem[] = [];
+  const summary = calculateSummary(yearData);
+  const byCategory = aggregateExpensesByCategory(yearData);
+  const yen = (n: number) => `${Math.round(n).toLocaleString()}円`;
+
+  // 1. 給与以外の所得20万円ライン（所得税の申告要否・住民税で会社に知られるきっかけ）
+  if (summary.income > 200000) {
+    alerts.push({
+      id: 'line-income-200k',
+      level: 'warn',
+      title: `所得が20万円を超えています（現在 ${yen(summary.income)}）`,
+      detail:
+        '給与所得者でも、給与以外の所得が20万円を超えると所得税の確定申告が必要です。申告時は住民税の徴収方法（普通徴収＝自分で納付）の選択欄を確認してください。選択しないと副業分の住民税が給与天引きに上乗せされ、勤務先に知られるきっかけになります。あわせて勤務先の就業規則（副業の可否・申請要否）も確認してください。',
+    });
+  } else if (summary.income >= 160000) {
+    alerts.push({
+      id: 'line-income-200k',
+      level: 'warn',
+      title: `所得が20万円ラインに近づいています（現在 ${yen(summary.income)}）`,
+      detail:
+        '給与以外の所得が20万円を超えると、給与所得者でも所得税の確定申告が必要になります。20万円以下でも住民税の申告は別途必要で、申告時に住民税を普通徴収（自分で納付）にしないと、副業分の住民税が給与天引きに上乗せされて勤務先に知られるきっかけになります。',
+    });
+  }
+
+  // 2. 収入300万円ライン（事業所得か雑所得かの判定で帳簿保存が重要になる目安）
+  if (summary.totalRevenue > 3000000) {
+    alerts.push({
+      id: 'line-revenue-3m',
+      level: 'warn',
+      title: `収入が300万円を超えています（現在 ${yen(summary.totalRevenue)}）`,
+      detail:
+        '事業所得か業務に係る雑所得かの判定では、帳簿書類の保存があるかが大きな分かれ目になります。売上帳・経費帳に加え、請求書・領収書・契約書・入金明細などの保存を整えてください。',
+    });
+  } else if (summary.totalRevenue >= 2400000) {
+    alerts.push({
+      id: 'line-revenue-3m',
+      level: 'warn',
+      title: `収入が300万円ラインに近づいています（現在 ${yen(summary.totalRevenue)}）`,
+      detail:
+        '収入300万円は、事業所得か雑所得かの判定や書類保存の要否で目安になる金額です。請求書・領収書・契約書・入金明細などの保存を早めに整えてください。',
+    });
+  }
+
+  // 3. 課税売上1,000万円ライン（消費税の課税事業者）
+  if (summary.totalRevenue > 10000000) {
+    alerts.push({
+      id: 'line-revenue-10m',
+      level: 'warn',
+      title: `収入が1,000万円を超えています（現在 ${yen(summary.totalRevenue)}）`,
+      detail: `基準期間（前々年）の課税売上高が1,000万円を超えると、翌々年（${parseInt(currentYear, 10) + 2}年分）から消費税の課税事業者になり、消費税の申告・納税が必要になります。特定期間（前年1〜6月）の判定もあるため、早めに税務署または税理士へ確認してください。`,
+    });
+  } else if (summary.totalRevenue >= 8000000) {
+    alerts.push({
+      id: 'line-revenue-10m',
+      level: 'warn',
+      title: `収入が1,000万円ラインに近づいています（現在 ${yen(summary.totalRevenue)}）`,
+      detail:
+        '課税売上高が1,000万円を超えると、翌々年から消費税の課税事業者になります。価格設定やインボイス登録の要否を含め、早めに確認してください。',
+    });
+  }
+
+  // 4. 経費率・赤字（税務調査で事業関連性・営利性の説明を求められやすい）
+  if (summary.totalRevenue > 0) {
+    const expenseRatio = (summary.totalExpenses + summary.costOfSales) / summary.totalRevenue;
+    if (summary.income < 0) {
+      alerts.push({
+        id: 'line-loss',
+        level: 'warn',
+        title: `所得が赤字です（現在 ${yen(summary.income)}）`,
+        detail:
+          '赤字が続くと、事業としての営利性が問われ、事業所得ではなく雑所得と判定される材料になります（雑所得の赤字は給与所得と損益通算できません）。経費の事業関連性を説明できる領収書・メモを整えてください。',
+      });
+    } else if (expenseRatio >= 0.8) {
+      alerts.push({
+        id: 'line-expense-ratio',
+        level: 'warn',
+        title: `経費率が${Math.round(expenseRatio * 100)}%と高めです`,
+        detail:
+          '収入に対して経費の割合が高いと、税務調査で経費の事業関連性の説明を求められやすくなります。領収書の保存と、日別メモへの用途の記録を徹底してください。',
+      });
+    }
+  }
+
+  // 5. 雑費の割合
+  const miscTotal = byCategory['雑費'] || 0;
+  if (summary.totalExpenses > 0 && miscTotal / summary.totalExpenses >= 0.5) {
+    alerts.push({
+      id: 'line-misc-ratio',
+      level: 'warn',
+      title: `雑費が経費の${Math.round((miscTotal / summary.totalExpenses) * 100)}%を占めています`,
+      detail:
+        '雑費の割合が大きいと、税務調査で内訳の説明を求められやすくなります。列の名称や日別メモで内訳を残し、金額の大きいものは詳細科目への振り分けも検討してください。',
+    });
+  }
+
+  // 6. 家事按分率が高い列
+  const highApportionCols = resolveExpenseColumns(yearData).filter(
+    (col) => col.apportionRate !== undefined && col.apportionRate >= 90 && col.apportionRate < 100
+  );
+  const fullApportionRentCols = resolveExpenseColumns(yearData).filter(
+    (col) => col.category === '地代家賃' && (col.apportionRate ?? 100) >= 100
+  );
+  if (highApportionCols.length > 0) {
+    alerts.push({
+      id: 'line-apportion-rate',
+      level: 'warn',
+      title: `家事按分率が90%以上の列があります（${highApportionCols.map((c) => `${c.label} ${c.apportionRate}%`).join('、')}）`,
+      detail:
+        '自宅兼事務所などの按分率が高いと、税務調査で根拠（面積・使用時間など）の説明を求められやすくなります。按分の根拠を記録しておいてください。',
+    });
+  }
+  if (fullApportionRentCols.length > 0 && (byCategory['地代家賃'] || 0) > 0) {
+    alerts.push({
+      id: 'line-rent-full',
+      level: 'warn',
+      title: '地代家賃が按分なし（100%）で計上されています',
+      detail:
+        '自宅を事務所として使う場合、家賃の全額を経費にすると私的利用分まで含んでいるとみなされやすくなります。事業使用割合で家事按分し、根拠（面積・使用時間など）を記録してください。事業専用の物件であれば、その旨をメモに残してください。',
+    });
+  }
+
+  // 7. 接待交際費の割合
+  const entertainmentTotal = byCategory['接待交際費'] || 0;
+  if (summary.totalRevenue > 0 && entertainmentTotal / summary.totalRevenue >= 0.1) {
+    alerts.push({
+      id: 'line-entertainment-ratio',
+      level: 'warn',
+      title: `接待交際費が収入の${Math.round((entertainmentTotal / summary.totalRevenue) * 100)}%と高めです`,
+      detail:
+        '接待交際費は税務調査で相手先・目的の説明を求められやすい科目です。日別メモに相手先と目的を記録してください。',
+    });
+  }
+
+  return alerts;
+};
+
 /**
  * 確定申告前の不備・整合性セルフチェックを実行する
  */
@@ -600,6 +742,9 @@ export const runPreFilingChecks = (
       detail: '確定申告書（第一表・第二表）の「源泉徴収税額」欄にこの金額を転記すると、納め過ぎた所得税の還付を受けられます。',
     });
   }
+
+  // 6. ライン接近アラート（会社バレ・税務調査）
+  checks.push(...runThresholdAlerts(yearData, currentYear));
 
   return checks;
 };

@@ -3,7 +3,7 @@ import { useStore } from '../../hooks/useStore';
 import { authHeaders } from '../../api/drive';
 import { calculateSummary } from '../../utils/accounting';
 import { aggregateExpensesByCategory, resolveExpenseCategory, resolveExpenseColumns } from '../../utils/accounts';
-import { calculateMonthlySummary, generateJournalAndLedger, type JournalEntry, type LedgerEntry } from '../../utils/bookkeeping';
+import { calculateMonthlySummary, generateJournalAndLedger, runThresholdAlerts, type JournalEntry, type LedgerEntry } from '../../utils/bookkeeping';
 import { buildJournalCsvRows, buildLedgerCsvRows, downloadCsvFile } from '../../utils/csv';
 
 const DEV_SKIP_SUBSCRIPTION_CHECK = true;
@@ -325,6 +325,18 @@ export const ReportsScreen = () => {
 
       {reportTab === 'summary' && summary && (
         <div className="space-y-6 animate-fade-in">
+          {currentYearData && runThresholdAlerts(currentYearData, currentYear).length > 0 && (
+            <div className="bg-amber-50 border border-amber-300 rounded-lg p-4 space-y-2">
+              <div className="text-sm font-bold text-amber-900">ライン接近アラート</div>
+              {runThresholdAlerts(currentYearData, currentYear).map((alert) => (
+                <div key={alert.id} className="text-xs text-amber-900 leading-relaxed">
+                  <strong>{alert.title}</strong>
+                  <div className="mt-0.5 opacity-90">{alert.detail}</div>
+                </div>
+              ))}
+              <div className="text-[11px] text-amber-700">※一般的な制度情報です。個別の判断は税務署または税理士へご確認ください。</div>
+            </div>
+          )}
           {/* KPIカード */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             <div className="bg-white shadow rounded-lg p-4 border-t-4 border-blue-500">
