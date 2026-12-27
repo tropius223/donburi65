@@ -4,6 +4,8 @@ import type { OpeningBalances, PreviousReceivable } from '../../types';
 import { calculateCarryOverBalances, createNewYearData } from '../../utils/bookkeeping';
 import { validateAppDataBackup } from '../../utils/backup';
 import { buildLogsCsvRows, downloadCsvFile } from '../../utils/csv';
+import { authHeaders } from '../../api/drive';
+import { isDemoMode } from '../../utils/demoData';
 
 const ASSET_ACCOUNTS = [
   '売掛金', '事業主貸', '現金', '当座預金', '定期預金', 'その他の預金', '受取手形', '有価証券',
@@ -325,6 +327,28 @@ export const SettingsScreen: React.FC = () => {
   };
 
   const logs = appData.logs || [];
+
+
+  const [feedbackMessage, setFeedbackMessage] = useState('');
+  const [feedbackStatus, setFeedbackStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
+
+  const handleSendFeedback = async () => {
+    const message = feedbackMessage.trim();
+    if (!message || feedbackStatus === 'sending') return;
+    setFeedbackStatus('sending');
+    try {
+      const res = await fetch('/api/feedback', {
+        method: 'POST',
+        headers: authHeaders(),
+        body: JSON.stringify({ message }),
+      });
+      if (!res.ok) throw new Error(String(res.status));
+      setFeedbackMessage('');
+      setFeedbackStatus('sent');
+    } catch {
+      setFeedbackStatus('error');
+    }
+  };
 
   return (
     <div className="space-y-8">
@@ -680,6 +704,42 @@ export const SettingsScreen: React.FC = () => {
               </table>
             </div>
           </details>
+        )}
+      </div>
+
+      <div className="bg-white shadow rounded-lg p-4 sm:p-6 border-t-4 border-indigo-500">
+        <h3 className="text-lg font-medium text-gray-900 border-b pb-3 mb-4">要望フォーム</h3>
+        <p className="text-sm text-gray-500 mb-3">
+          機能の要望や不具合の報告はこちらから送れます。返信はできませんが、内容は運営が確認します。
+        </p>
+        {isDemoMode() ? (
+          <p className="text-sm text-gray-500">デモモードでは送信できません。ログイン後にご利用ください。</p>
+        ) : (
+          <>
+            <textarea
+              value={feedbackMessage}
+              onChange={(e) => {
+                setFeedbackMessage(e.target.value.slice(0, 1000));
+                if (feedbackStatus !== 'idle') setFeedbackStatus('idle');
+              }}
+              rows={4}
+              placeholder="要望・不具合の内容（1000字まで）"
+              className="w-full rounded-md border border-gray-300 px-3 py-2 text-base focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+            />
+            <div className="flex items-center gap-3 mt-2">
+              <button
+                type="button"
+                onClick={handleSendFeedback}
+                disabled={!feedbackMessage.trim() || feedbackStatus === 'sending'}
+                className="px-4 py-2 text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 rounded-md shadow-sm transition-colors"
+              >
+                {feedbackStatus === 'sending' ? '送信中…' : '送信する'}
+              </button>
+              <span className="text-xs text-gray-400">{feedbackMessage.length} / 1000</span>
+              {feedbackStatus === 'sent' && <span className="text-sm text-emerald-700">送信しました。ありがとうございます。</span>}
+              {feedbackStatus === 'error' && <span className="text-sm text-red-600">送信できませんでした。時間をおいて再度お試しください。</span>}
+            </div>
+          </>
         )}
       </div>
 
