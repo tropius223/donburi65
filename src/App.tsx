@@ -12,6 +12,7 @@ import { BlueReturnScreen } from './features/reports/BlueReturnScreen';
 import { ShortcutHelpModal } from './components/ShortcutHelpModal';
 import { createNewYearData } from './utils/bookkeeping';
 import { createDemoAppData, isDemoMode } from './utils/demoData';
+import { MobileEntryScreen } from './features/mobile/MobileEntryScreen';
 
 const ALL_TABS = [
   { id: 'settings', label: '開始仕訳' },
@@ -62,6 +63,13 @@ function App() {
   });
 
   const isDemo = useMemo(() => isDemoMode(), []);
+  // スマホ用入力ページ（?mobile=1 または /mobile）: 売上・費用のみ、他タブは表示しない
+  const isMobile = useMemo(
+    () =>
+      new URLSearchParams(window.location.search).get('mobile') === '1' ||
+      window.location.pathname === '/mobile',
+    []
+  );
   const [saveStatus, setSaveStatus] = useState<'saved' | 'saving' | 'unsaved' | 'error'>('saved');
   const [saveAuthError, setSaveAuthError] = useState(false);
   const [showShortcutHelp, setShowShortcutHelp] = useState(false);
@@ -281,6 +289,30 @@ function App() {
         return null;
     }
   };
+
+  if (isMobile && !isDemo) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex flex-col">
+        <header className="bg-white border-b border-gray-200 no-print">
+          <div className="max-w-md mx-auto px-4 py-3 flex items-center justify-between">
+            <span className="font-bold text-gray-800">どんぶり帳簿</span>
+            <div className="flex items-center gap-3">
+              {renderSaveStatus()}
+              <button
+                onClick={handleLogout}
+                className="text-sm font-medium text-gray-500 hover:text-gray-700"
+              >
+                ログアウト
+              </button>
+            </div>
+          </div>
+        </header>
+        <main className="px-4 py-4 flex-grow w-full">
+          <MobileEntryScreen />
+        </main>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col">
