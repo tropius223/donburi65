@@ -76,6 +76,14 @@
             -webkit-text-fill-color: transparent;
         }
     </style>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-FN1BE8RD7X"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-FN1BE8RD7X');
+    </script>
 </head>
 <body class="bg-gray-50 text-gray-900 leading-relaxed">
 
@@ -89,6 +97,8 @@
                     <div class="ml-10 flex items-baseline space-x-6">
                         <a href="#pain" class="text-gray-600 hover:text-orange-600 px-3 py-2 font-medium transition">よくある挫折</a>
                         <a href="#concept" class="text-gray-600 hover:text-orange-600 px-3 py-2 font-medium transition">非常識なルール</a>
+                        <a href="#simulator" class="text-gray-600 hover:text-orange-600 px-3 py-2 font-medium transition">節税シミュレーター</a>
+                        <a href="#diagnosis" class="text-gray-600 hover:text-orange-600 px-3 py-2 font-medium transition">30秒診断</a>
                         <a href="#faq" class="text-gray-600 hover:text-orange-600 px-3 py-2 font-medium transition">よくある質問</a>
                         <a href="manual.html" class="text-gray-600 hover:text-orange-600 px-3 py-2 font-medium transition underline decoration-orange-300 underline-offset-4">操作マニュアル</a>
                         <a href="#cta" class="bg-orange-600 text-white px-5 py-2 rounded-full font-medium hover:bg-orange-700 transition shadow-sm">無料で始める</a>
@@ -103,7 +113,7 @@
             <div class="flex flex-col lg:flex-row items-center gap-12">
                 <div class="text-center lg:text-left lg:w-1/2">
                     <div class="inline-block px-4 py-1.5 rounded-full bg-orange-100 text-orange-700 font-bold text-sm mb-6 border border-orange-200">
-                        プロトタイプ版 1年間無料公開中
+                        永年無料で公開中
                     </div>
                     <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black text-gray-900 tracking-tight mb-8 leading-tight">
                         副業の65万円控除を
@@ -158,8 +168,8 @@
                     <div class="text-red-400 mb-4">
                         <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path></svg>
                     </div>
-                    <h3 class="text-xl font-bold mb-3">銀行残高の壁</h3>
-                    <p class="text-gray-400">生活費と混ざった口座の残高が1円でもズレるとエラーが出る会計ソフトに、精神的に追い詰められている。</p>
+                    <h3 class="text-xl font-bold mb-3">残高合わせと科目分けの壁</h3>
+                    <p class="text-gray-400">通帳残高が1円ズレるストレスに加え、「ソフト代は通信費？消耗品費？支払手数料？」と毎回迷って手が止まってしまう。</p>
                 </div>
             </div>
         </div>
@@ -209,6 +219,18 @@
                         </p>
                     </div>
                 </div>
+
+                <div class="flex flex-col md:flex-row-reverse gap-8 items-center bg-white p-8 rounded-3xl shadow-sm border border-orange-100">
+                    <div class="md:w-1/3 flex justify-center">
+                        <div class="w-24 h-24 bg-orange-100 rounded-full flex items-center justify-center text-orange-600 font-black text-4xl">4</div>
+                    </div>
+                    <div class="md:w-2/3">
+                        <h3 class="text-2xl font-bold mb-4">販管費の科目は最小限でいい</h3>
+                        <p class="text-gray-600 leading-relaxed">
+                            小規模なビジネスなら、地代家賃・接待交際費・給料賃金など税務申告で区別が必要な科目以外は、ソフト利用料も支払手数料も光熱費も細かく分ける必要はありません。科目を増やすほど入力の迷いが増えるため、どんぶり帳簿は基本7科目（詳細18科目へいつでも切替可）の迷わない設計を採用しています。
+                        </p>
+                    </div>
+                </div>
             </div>
         </div>
     </section>
@@ -241,8 +263,8 @@
                             <td class="p-4 border-b border-gray-200 text-center">約12,000円〜</td>
                             <td class="p-4 border-b border-gray-200 text-center">約9,600円〜</td>
                             <td class="p-4 border-b border-orange-200 bg-orange-50 text-orange-700 font-bold text-lg text-center">
-                                2,000円 <span class="text-[10px] font-normal">（予定）</span><br>
-                                <span class="text-[10px] bg-orange-200 text-orange-800 px-2 py-0.5 rounded-full inline-block mt-1">現在1年間無料</span>
+                                0円<br>
+                                <span class="text-[10px] bg-orange-200 text-orange-800 px-2 py-0.5 rounded-full inline-block mt-1">永年無料</span>
                             </td>
                         </tr>
                         <tr class="hover:bg-gray-50 transition-colors">
@@ -273,6 +295,15 @@
                             </td>
                         </tr>
                         <tr class="hover:bg-gray-50 transition-colors">
+                            <td class="p-4 border-b border-gray-200 font-bold bg-gray-50/50 text-gray-600">経費の勘定科目</td>
+                            <td class="p-4 border-b border-gray-200 text-center text-xs">多数の科目から選択</td>
+                            <td class="p-4 border-b border-gray-200 text-center text-xs">多数の科目から選択</td>
+                            <td class="p-4 border-b border-gray-200 text-center text-xs">多数の科目から選択</td>
+                            <td class="p-4 border-b border-orange-200 bg-orange-50 text-orange-700 font-bold text-center">
+                                基本7科目で迷わない<br><span class="text-[10px] font-normal">（必要時は全18科目に対応）</span>
+                            </td>
+                        </tr>
+                        <tr class="hover:bg-gray-50 transition-colors">
                             <td class="p-4 border-b border-gray-200 font-bold bg-gray-50/50 text-gray-600">所得税の65万控除</td>
                             <td class="p-4 border-b border-gray-200 text-center">対応</td>
                             <td class="p-4 border-b border-gray-200 text-center">対応</td>
@@ -299,6 +330,159 @@
         </div>
     </section>
 
+    <section id="switch" class="py-24 bg-orange-50 border-t border-orange-100">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <span class="text-orange-600 font-bold tracking-wider uppercase text-sm">For Switchers</span>
+                <h2 class="text-3xl md:text-4xl font-bold mt-2 mb-6">大手ソフトが高すぎる・難しすぎる方へ</h2>
+                <p class="text-gray-600 max-w-3xl mx-auto">freeeなどの会計ソフトを使ってみたものの、「副業の青色申告にはオーバースペックだった」と感じた方の乗り換え先として、機能を絞った設計をご用意しました。</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="bg-white p-8 rounded-2xl border border-orange-100 shadow-sm">
+                    <h3 class="text-xl font-bold mb-3 text-orange-700">残高合わせが不要</h3>
+                    <p class="text-gray-600 text-sm">現預金の記帳を行わず、事業主貸・事業主借で一元処理する設計です。口座残高と帳簿残高を一致させる作業そのものが発生しません。</p>
+                </div>
+                <div class="bg-white p-8 rounded-2xl border border-orange-100 shadow-sm">
+                    <h3 class="text-xl font-bold mb-3 text-orange-700">永年無料</h3>
+                    <p class="text-gray-600 text-sm">料金は永年無料です。他社の年額目安は<a href="#comparison" class="text-orange-600 underline">比較表</a>をご覧ください（各社の最新情報は公式サイトでご確認ください）。</p>
+                </div>
+                <div class="bg-white p-8 rounded-2xl border border-orange-100 shadow-sm">
+                    <h3 class="text-xl font-bold mb-3 text-orange-700">入力は売上と経費だけ</h3>
+                    <p class="text-gray-600 text-sm">口座連携や経営分析などの機能は搭載せず、青色申告の決算書に必要な数値を出すことに絞っています。データはご自身のGoogleドライブに保存されます。</p>
+                </div>
+            </div>
+            <div class="mt-8 bg-white p-6 rounded-2xl border border-gray-200 text-sm text-gray-600">
+                <p class="font-bold text-gray-800 mb-2">乗り換え前にご確認ください</p>
+                <ul class="list-disc pl-5 space-y-1">
+                    <li>口座・カードの自動連携、在庫管理、減価償却、資金繰り分析には対応していません。これらが必要な方は、多機能なソフトの方が向いています。</li>
+                    <li>他社ソフトのデータの自動インポートは現時点ではありません。</li>
+                    <li>青色申告の要件や控除額の最終確認は、税務署・税理士へお願いします。</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <section id="simulator" class="py-24 bg-white border-t border-gray-100">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <span class="text-orange-600 font-bold tracking-wider uppercase text-sm">Simulator</span>
+                <h2 class="text-3xl font-bold mt-2 mb-4">節税シミュレーター（登録不要）</h2>
+                <p class="text-gray-600">副業の売上と経費を入れると、白色申告と青色申告（65万円控除）の差の目安がわかります。</p>
+            </div>
+            <div class="bg-gray-50 p-8 rounded-3xl border border-gray-200 shadow-sm">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <label class="block">
+                        <span class="block text-sm font-bold text-gray-700 mb-1">年間の売上（円）</span>
+                        <input id="sim-sales" type="number" min="0" step="1" inputmode="numeric" placeholder="例：1200000" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-400 focus:outline-none bg-white">
+                    </label>
+                    <label class="block">
+                        <span class="block text-sm font-bold text-gray-700 mb-1">年間の経費（円）</span>
+                        <input id="sim-expense" type="number" min="0" step="1" inputmode="numeric" placeholder="例：200000" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-400 focus:outline-none bg-white">
+                    </label>
+                    <label class="block">
+                        <span class="block text-sm font-bold text-gray-700 mb-1">仮定する所得税率（課税所得に応じた税率）</span>
+                        <select id="sim-rate" class="w-full p-3 border border-gray-300 rounded-lg bg-white focus:ring-2 focus:ring-orange-400 focus:outline-none">
+                            <option value="5">5%（課税所得195万円以下）</option>
+                            <option value="10" selected>10%（〜330万円以下）</option>
+                            <option value="20">20%（〜695万円以下）</option>
+                            <option value="23">23%（〜900万円以下）</option>
+                            <option value="33">33%（〜1,800万円以下）</option>
+                        </select>
+                    </label>
+                    <label class="flex items-center gap-3 mt-6 cursor-pointer select-none">
+                        <input id="sim-resident" type="checkbox" checked class="w-5 h-5 text-orange-600 rounded border-gray-400">
+                        <span class="text-sm text-gray-700">住民税（一律10%と仮定）も含めて試算する</span>
+                    </label>
+                </div>
+                <button id="sim-run" type="button" class="mt-6 w-full md:w-auto px-10 py-3 bg-orange-600 hover:bg-orange-700 text-white font-bold rounded-xl transition shadow-md">試算する</button>
+                <p id="sim-error" class="mt-4 text-sm text-red-600 hidden" role="alert"></p>
+                <div id="sim-result" class="mt-8 hidden" aria-live="polite">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm text-left border-collapse">
+                            <thead><tr class="bg-white">
+                                <th class="p-3 border-b-2 border-gray-200"></th>
+                                <th class="p-3 border-b-2 border-gray-200 text-right">白色申告</th>
+                                <th class="p-3 border-b-2 border-orange-400 text-right text-orange-700">青色申告（65万円控除）</th>
+                            </tr></thead>
+                            <tbody>
+                                <tr><td class="p-3 border-b border-gray-200 font-bold text-gray-600">事業の所得（売上−経費）</td><td id="sim-profit-w" class="p-3 border-b border-gray-200 text-right"></td><td id="sim-profit-b" class="p-3 border-b border-gray-200 text-right"></td></tr>
+                                <tr><td class="p-3 border-b border-gray-200 font-bold text-gray-600">青色申告特別控除</td><td class="p-3 border-b border-gray-200 text-right">0円</td><td id="sim-deduct" class="p-3 border-b border-gray-200 text-right"></td></tr>
+                                <tr><td class="p-3 border-b border-gray-200 font-bold text-gray-600">課税所得（この事業分のみ）</td><td id="sim-ti-w" class="p-3 border-b border-gray-200 text-right"></td><td id="sim-ti-b" class="p-3 border-b border-gray-200 text-right"></td></tr>
+                                <tr><td class="p-3 border-b border-gray-200 font-bold text-gray-600">税額の目安</td><td id="sim-tax-w" class="p-3 border-b border-gray-200 text-right"></td><td id="sim-tax-b" class="p-3 border-b border-gray-200 text-right"></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="mt-6 bg-orange-50 border border-orange-200 rounded-2xl p-6 text-center">
+                        <p class="text-sm text-gray-600">課税所得の差</p>
+                        <p id="sim-ti-diff" class="text-2xl font-black text-orange-700 mb-3"></p>
+                        <p class="text-sm text-gray-600">税額差の目安（年間）</p>
+                        <p id="sim-tax-diff" class="text-3xl font-black text-orange-700"></p>
+                    </div>
+                </div>
+                <div class="mt-8 text-xs text-gray-500 space-y-1">
+                    <p class="font-bold text-gray-600">前提・注意事項</p>
+                    <ul class="list-disc pl-5 space-y-1">
+                        <li>あくまで概算の目安であり、実際の税額を保証するものではありません。</li>
+                        <li>入力した売上と経費の差額のみを対象とし、他の所得・基礎控除などの所得控除は考慮していません。税率はご自身の課税所得に応じて選択する仮定値です。</li>
+                        <li>青色申告特別控除は、事業の所得が控除額に満たない場合はその所得までとして計算しています。</li>
+                        <li>復興特別所得税、住民税の均等割、国民健康保険料・社会保険料への影響は含みません。</li>
+                        <li>65万円控除には、複式簿記による記帳に加え、e-Taxでの申告または電子帳簿保存などの要件があります。満たさない場合の控除額は異なります（最大55万円または10万円）。</li>
+                        <li>副業が事業所得と認められるか（雑所得となる場合は青色申告特別控除は使えません）などの判断を含め、最終確認は税務署・税理士へお願いします。</li>
+                        <li>入力内容は送信・保存されません（ブラウザ内で計算されます）。</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="diagnosis" class="py-24 bg-gray-50 border-t border-gray-100">
+        <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <span class="text-orange-600 font-bold tracking-wider uppercase text-sm">Quick Check</span>
+                <h2 class="text-3xl font-bold mt-2 mb-4">青色申告できる？30秒診断</h2>
+                <p class="text-gray-600">4つの質問に答えるだけで、今年の見通しと、来年に向けた申請の目安をご案内します。</p>
+            </div>
+            <form id="diag-form" class="bg-white p-8 rounded-3xl border border-gray-200 shadow-sm space-y-8">
+                <fieldset>
+                    <legend class="font-bold text-gray-800 mb-3">Q1. 個人事業の開業届（個人事業の開業・廃業等届出書）を税務署に出しましたか？</legend>
+                    <div class="flex flex-wrap gap-4 text-sm">
+                        <label class="flex items-center gap-2"><input type="radio" name="q1" value="yes" class="text-orange-600">出した</label>
+                        <label class="flex items-center gap-2"><input type="radio" name="q1" value="no" class="text-orange-600">出していない</label>
+                        <label class="flex items-center gap-2"><input type="radio" name="q1" value="unknown" class="text-orange-600">わからない</label>
+                    </div>
+                </fieldset>
+                <fieldset>
+                    <legend class="font-bold text-gray-800 mb-3">Q2. 「所得税の青色申告承認申請書」を、期限内（原則その年の3月15日まで）に出しましたか？</legend>
+                    <div class="flex flex-wrap gap-4 text-sm">
+                        <label class="flex items-center gap-2"><input type="radio" name="q2" value="yes" class="text-orange-600">出した</label>
+                        <label class="flex items-center gap-2"><input type="radio" name="q2" value="no" class="text-orange-600">出していない・期限後に出した</label>
+                        <label class="flex items-center gap-2"><input type="radio" name="q2" value="unknown" class="text-orange-600">わからない</label>
+                    </div>
+                </fieldset>
+                <fieldset>
+                    <legend class="font-bold text-gray-800 mb-3">Q3. 売上・経費を、日々（または月ごとに）帳簿につけていますか？</legend>
+                    <div class="flex flex-wrap gap-4 text-sm">
+                        <label class="flex items-center gap-2"><input type="radio" name="q3" value="yes" class="text-orange-600">つけている</label>
+                        <label class="flex items-center gap-2"><input type="radio" name="q3" value="partial" class="text-orange-600">一部だけ・たまっている</label>
+                        <label class="flex items-center gap-2"><input type="radio" name="q3" value="no" class="text-orange-600">つけていない</label>
+                    </div>
+                </fieldset>
+                <fieldset>
+                    <legend class="font-bold text-gray-800 mb-3">Q4. 確定申告はe-Tax（電子申告）で行う予定ですか？</legend>
+                    <div class="flex flex-wrap gap-4 text-sm">
+                        <label class="flex items-center gap-2"><input type="radio" name="q4" value="yes" class="text-orange-600">e-Taxで行う</label>
+                        <label class="flex items-center gap-2"><input type="radio" name="q4" value="no" class="text-orange-600">書面で提出する</label>
+                        <label class="flex items-center gap-2"><input type="radio" name="q4" value="unknown" class="text-orange-600">未定</label>
+                    </div>
+                </fieldset>
+                <button type="submit" class="w-full md:w-auto px-10 py-3 bg-orange-600 hover:bg-orange-700 text-white font-bold rounded-xl transition shadow-md">診断する</button>
+                <p id="diag-error" class="text-sm text-red-600 hidden" role="alert"></p>
+            </form>
+            <div id="diag-result" class="mt-8 hidden space-y-4" aria-live="polite"></div>
+            <p class="mt-6 text-xs text-gray-500">※一般的な制度の目安をご案内する簡易診断であり、個別の適否を判断するものではありません。新規開業の場合の期限（開業から2か月以内）など例外もあります。最終確認は税務署・税理士へお願いします。回答内容は送信・保存されません。</p>
+        </div>
+    </section>
+
     <section id="how-it-works" class="py-20 bg-white border-t border-gray-100">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
             <h2 class="text-3xl font-bold mb-12">使い方は驚くほどシンプル</h2>
@@ -316,7 +500,7 @@
                 <div class="bg-gray-50 p-6 rounded-3xl border border-gray-200 w-full md:w-1/3 flex flex-col">
                     <div class="w-12 h-12 bg-orange-600 text-white rounded-full flex items-center justify-center font-bold text-xl mx-auto mb-6 shadow-lg">2</div>
                     <h3 class="text-xl font-bold mb-4">迷わない入力画面</h3>
-                    <p class="text-sm text-gray-600 mb-6">売上と経費を直感的に入力。経理の知識がなくても、費用を俯瞰できます。</p>
+                    <p class="text-sm text-gray-600 mb-6">売上と経費を直感的に入力。税務上必要な科目以外はまとめて記録でき、仕訳で迷いません。</p>
                     <div class="mt-auto pt-4">
                         <div class="rounded-lg shadow-sm border border-gray-200 mx-auto bg-white overflow-hidden flex flex-col w-full h-48 select-none pointer-events-none">
                             <div class="flex gap-2 px-3 pt-2 text-[10px] font-bold text-gray-400 border-b border-gray-100">
@@ -329,8 +513,8 @@
                                     <div class="grid grid-cols-4 border-b border-gray-200 bg-[#f8fafc] text-center shrink-0">
                                         <div class="p-1 border-r border-gray-200 text-gray-600 font-bold flex items-center justify-center">発生月</div>
                                         <div class="p-1 border-r border-gray-200 text-blue-600 font-bold leading-tight">家賃<br><span class="text-[6px] text-gray-400 font-normal">地代家賃</span></div>
-                                        <div class="p-1 border-r border-gray-200 text-blue-600 font-bold leading-tight">光熱費<br><span class="text-[6px] text-gray-400 font-normal">水道光熱費</span></div>
-                                        <div class="p-1 text-blue-600 font-bold leading-tight">通信費<br><span class="text-[6px] text-gray-400 font-normal">通信費</span></div>
+                                        <div class="p-1 border-r border-gray-200 text-blue-600 font-bold leading-tight">自宅按分<br><span class="text-[6px] text-gray-400 font-normal">雑費</span></div>
+                                        <div class="p-1 text-blue-600 font-bold leading-tight">事業経費<br><span class="text-[6px] text-gray-400 font-normal">雑費</span></div>
                                     </div>
                                     <div class="grid grid-cols-4 border-b border-gray-100 text-right font-mono shrink-0">
                                         <div class="py-1 px-1.5 border-r border-gray-100 text-center text-gray-600 font-sans">1月</div>
@@ -492,6 +676,10 @@
                     <p class="text-gray-600">A. ありません。どんぶり帳簿は現預金の残高管理を行わず、すべて事業主貸・事業主借で処理する独自のアプローチを採用しているため、口座連携による残高合わせの手間自体を排除しています。</p>
                 </div>
                 <div class="bg-gray-50 p-6 rounded-2xl border border-gray-200">
+                    <h3 class="text-lg font-bold text-gray-900 mb-2">Q. ソフト利用料や光熱費を細かく分けず「雑費」にまとめて大丈夫ですか？</h3>
+                    <p class="text-gray-600">A. 一般に個人事業主の所得税計算では、経費として認められる金額の合計が所得計算に影響し、地代家賃・給料賃金・外注工賃・接待交際費・減価償却費・租税公課など申告の内訳や確認で区別が必要な科目以外は、毎年一貫したルールで管理し内容が説明できれば問題になりにくいとされています。どんぶり帳簿では列の名称で内訳を残しながら基本7科目で迷わず入力でき、必要に応じて全18科目での詳細分類も選べます。※個別の判断は税務署・税理士へご確認ください。</p>
+                </div>
+                <div class="bg-gray-50 p-6 rounded-2xl border border-gray-200">
                     <h3 class="text-lg font-bold text-gray-900 mb-2">Q. 入力したデータはどこに保存されますか？</h3>
                     <p class="text-gray-600">A. お客様ご自身のGoogleドライブ内に保存されます。運営側のサーバーには財務データは一切保存されないため、安心してご利用いただけます。</p>
                 </div>
@@ -542,9 +730,9 @@
 
     <section id="cta" class="py-24 bg-gradient-to-br from-orange-600 to-orange-800 text-white">
         <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <h2 class="text-3xl sm:text-4xl font-black mb-6">現在、プロトタイプ版を無料公開中</h2>
+            <h2 class="text-3xl sm:text-4xl font-black mb-6">永年無料で公開中</h2>
             <p class="text-orange-100 text-lg mb-10 leading-relaxed">
-                フィードバックを元にブラッシュアップするため、期間限定で全ての機能を無料でご利用いただけます。
+                全ての機能を永年無料でご利用いただけます。
             </p>
             <div class="flex justify-center mb-8">
                 <label class="flex items-center gap-3 cursor-pointer select-none bg-orange-900/40 p-4 rounded-xl border border-orange-500/30">
@@ -601,6 +789,146 @@
                 });
             });
         });
+
+        // ===== 節税シミュレーター =====
+        document.addEventListener('DOMContentLoaded', () => {
+            const $ = (id) => document.getElementById(id);
+            const yen = (n) => Math.round(n).toLocaleString('ja-JP') + '円';
+            const runBtn = $('sim-run');
+            if (!runBtn) return;
+            const run = () => {
+                const err = $('sim-error');
+                const sales = Number($('sim-sales').value);
+                const expense = Number($('sim-expense').value || 0);
+                if ($('sim-sales').value === '' || !isFinite(sales) || sales < 0 || !isFinite(expense) || expense < 0) {
+                    err.textContent = '売上と経費は0以上の数値で入力してください。';
+                    err.classList.remove('hidden');
+                    $('sim-result').classList.add('hidden');
+                    return;
+                }
+                err.classList.add('hidden');
+                const rate = Number($('sim-rate').value) / 100 + ($('sim-resident').checked ? 0.10 : 0);
+                const profit = Math.max(0, sales - expense);
+                const deduct = Math.min(650000, profit);
+                const tiW = profit;
+                const tiB = profit - deduct;
+                const taxW = Math.floor(tiW * rate);
+                const taxB = Math.floor(tiB * rate);
+                $('sim-profit-w').textContent = yen(profit);
+                $('sim-profit-b').textContent = yen(profit);
+                $('sim-deduct').textContent = yen(deduct);
+                $('sim-ti-w').textContent = yen(tiW);
+                $('sim-ti-b').textContent = yen(tiB);
+                $('sim-tax-w').textContent = yen(taxW);
+                $('sim-tax-b').textContent = yen(taxB);
+                $('sim-ti-diff').textContent = '約 ' + yen(tiW - tiB) + ' 少なくなる試算';
+                $('sim-tax-diff').textContent = '約 ' + yen(taxW - taxB) + '（概算）';
+                $('sim-result').classList.remove('hidden');
+            };
+            runBtn.addEventListener('click', run);
+            ['sim-sales', 'sim-expense'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key === 'Enter') run(); }));
+        });
+
+        // ===== 青色申告 30秒診断 =====
+        document.addEventListener('DOMContentLoaded', () => {
+            const form = document.getElementById('diag-form');
+            if (!form) return;
+            const box = (cls, title, items) => {
+                const div = document.createElement('div');
+                div.className = 'p-6 rounded-2xl border ' + cls;
+                const h = document.createElement('h3');
+                h.className = 'font-bold text-lg mb-2';
+                h.textContent = title;
+                div.appendChild(h);
+                const ul = document.createElement('ul');
+                ul.className = 'list-disc pl-5 space-y-1 text-sm text-gray-700';
+                items.forEach(t => { const li = document.createElement('li'); li.textContent = t; ul.appendChild(li); });
+                div.appendChild(ul);
+                return div;
+            };
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const v = (n) => { const el = form.querySelector('input[name="' + n + '"]:checked'); return el ? el.value : null; };
+                const q1 = v('q1'), q2 = v('q2'), q3 = v('q3'), q4 = v('q4');
+                const err = document.getElementById('diag-error');
+                const out = document.getElementById('diag-result');
+                if (!q1 || !q2 || !q3 || !q4) {
+                    err.textContent = 'すべての質問にお答えください。';
+                    err.classList.remove('hidden');
+                    return;
+                }
+                err.classList.add('hidden');
+                out.textContent = '';
+                const now = new Date();
+                const year = now.getFullYear();
+                const beforeDeadline = now.getMonth() < 2 || (now.getMonth() === 2 && now.getDate() <= 15);
+                const filingYear = beforeDeadline ? year : year + 1; // 次に3/15期限を迎える年
+                const orange = 'bg-orange-50 border-orange-200', green = 'bg-green-50 border-green-200', gray = 'bg-gray-100 border-gray-300';
+
+                // 今年分
+                if (q2 === 'yes') {
+                    const items = [];
+                    if (q3 === 'yes') {
+                        items.push('承認申請書を期限内に出しており、記帳も進んでいるため、今年分は青色申告を選べる見込みです。');
+                    } else {
+                        items.push('承認申請書を期限内に出していれば、今年分は青色申告の対象になる見込みです。ただし帳簿づけが前提のため、年内に記帳をそろえましょう。');
+                    }
+                    if (q3 === 'yes' && q4 === 'yes') {
+                        items.push('複式簿記での記帳とe-Tax申告の組み合わせなら、65万円控除の要件に近い状況です。');
+                    } else if (q3 === 'yes') {
+                        items.push('65万円控除にはe-Taxでの申告（または電子帳簿保存）が必要です。書面提出・未定の場合は55万円控除となる可能性があります。');
+                    } else {
+                        items.push('記帳が十分でない場合、控除額が10万円になる、または青色申告が認められない可能性があります。');
+                    }
+                    if (q1 !== 'yes') items.push('開業届も未提出・不明の場合は、早めに税務署へ確認・提出しましょう。');
+                    out.appendChild(box(green, '今年分：青色申告できる見込みです', items));
+                } else if (q2 === 'unknown') {
+                    out.appendChild(box(gray, '今年分：まず申請状況の確認を', [
+                        '承認申請書を出したか不明な場合は、税務署の窓口、またはe-Taxの送信履歴・控えで確認しましょう。',
+                        '提出済みであれば、今年分は青色申告の対象になる見込みです。未提出の場合は下記の来年向け案内をご覧ください。'
+                    ]));
+                } else {
+                    const items = ['期限内に承認申請書が出ていない場合、原則として今年分は青色申告にできず、白色申告となります。'];
+                    if (beforeDeadline) items.push('今日は3月15日以前のため、今年分の申請がまだ間に合う可能性があります。お早めに税務署へ提出しましょう。');
+                    out.appendChild(box(orange, '今年分：青色申告は難しい可能性があります', items));
+                }
+
+                // 来年向け
+                if (q2 !== 'yes') {
+                    const deadlineText = beforeDeadline
+                        ? year + '年3月15日まで（今年分を青色にする場合）'
+                        : (year + 1) + '年3月15日まで（' + (year + 1) + '年分を青色にする場合）';
+                    const items = [
+                        '「所得税の青色申告承認申請書」を ' + deadlineText + ' に提出しましょう。',
+                        '年の途中で新たに開業した場合は、開業日から2か月以内が期限となります。'
+                    ];
+                    if (q1 !== 'yes') items.push('開業届もあわせて提出しておくと安心です（青色申告承認申請書と同時に出せます）。');
+                    if (q3 !== 'yes') items.push('申請と並行して、売上・経費を記録する習慣をつけておきましょう。どんぶり帳簿なら売上と経費の入力だけで記帳できます。');
+                    if (q4 !== 'yes') items.push('65万円控除を目指すなら、e-Taxでの申告環境（マイナンバーカード等）の準備もおすすめです。');
+                    out.appendChild(box(orange, '来年向け：3月15日までに申請しましょう', items));
+                } else {
+                    out.appendChild(box(green, '来年向け：申請は引き続き有効です', [
+                        '青色申告の承認は、取りやめの届出をしない限り翌年以降も継続するのが一般的です。',
+                        '来年も記帳を継続し、' + (q4 === 'yes' ? 'e-Taxで申告' : 'e-Tax申告の準備も検討') + 'しましょう。'
+                    ]));
+                }
+                const note = document.createElement('p');
+                note.className = 'text-xs text-gray-500';
+                note.textContent = '※本診断は目安です。最終確認は税務署・税理士へお願いします。';
+                out.appendChild(note);
+                out.classList.remove('hidden');
+            });
+        });
+    </script>
+    <script>
+      // アプリ開始ボタンのクリックを計測する（個人情報は送らない）
+      document.querySelectorAll('a[href="#cta"], a[href="#start"], a[href^="https://donburi.app"]').forEach(function (a) {
+        a.addEventListener('click', function () {
+          if (typeof gtag === 'function') {
+            gtag('event', 'cta_click', { link_text: (a.textContent || '').trim().slice(0, 50), link_url: a.getAttribute('href') });
+          }
+        });
+      });
     </script>
 </body>
 </html>

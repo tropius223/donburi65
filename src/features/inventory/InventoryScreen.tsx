@@ -78,6 +78,90 @@ const InventoryRow = ({ item, onUpdate, onDelete }: { item: InventoryItem; onUpd
   );
 };
 
+const InventoryMobileCard = ({ item, onUpdate, onDelete }: { item: InventoryItem; onUpdate: (i: InventoryItem) => void; onDelete: (id: string) => void }) => {
+  const [editData, setEditData] = useState(item);
+
+  const handleChange = (field: keyof InventoryItem, value: string | number) => {
+    setEditData((prev) => {
+      const newData = { ...prev, [field]: value };
+      if (field === 'unitPrice' || field === 'quantity') {
+        const price = field === 'unitPrice' ? (value as number) : newData.unitPrice;
+        const qty = field === 'quantity' ? (value as number) : newData.quantity;
+        newData.totalAmount = (price || 0) * (qty || 0);
+      }
+      return newData;
+    });
+  };
+
+  const handleBlur = () => {
+    if (JSON.stringify(editData) !== JSON.stringify(item)) {
+      if (editData.itemName && editData.unitPrice >= 0 && editData.quantity >= 0) {
+        onUpdate(editData);
+      } else {
+        setEditData(item);
+      }
+    }
+  };
+
+  return (
+    <div className="p-4 bg-white border-b border-gray-200 space-y-3">
+      <div>
+        <label className="block text-xs font-medium text-gray-500 mb-1">商品名</label>
+        <input
+          type="text"
+          value={editData.itemName}
+          onChange={(e) => handleChange('itemName', e.target.value)}
+          onBlur={handleBlur}
+          placeholder="商品名を入力"
+          className="block w-full rounded-md border border-gray-300 bg-white px-3 py-2 min-h-[44px] text-base focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+        />
+      </div>
+      <div className="grid grid-cols-2 gap-3">
+        <div>
+          <label className="block text-xs font-medium text-gray-500 mb-1">仕入単価 (円)</label>
+          <input
+            type="number"
+            inputMode="numeric"
+            value={editData.unitPrice === 0 ? '' : editData.unitPrice}
+            onChange={(e) => handleChange('unitPrice', parseInt(e.target.value, 10) || 0)}
+            onBlur={handleBlur}
+            placeholder="0"
+            className="block w-full rounded-md border border-gray-300 bg-white px-3 py-2 min-h-[44px] text-base text-right focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+          />
+        </div>
+        <div>
+          <label className="block text-xs font-medium text-gray-500 mb-1">数量</label>
+          <input
+            type="number"
+            inputMode="numeric"
+            value={editData.quantity === 0 ? '' : editData.quantity}
+            onChange={(e) => handleChange('quantity', parseInt(e.target.value, 10) || 0)}
+            onBlur={handleBlur}
+            placeholder="0"
+            className="block w-full rounded-md border border-gray-300 bg-white px-3 py-2 min-h-[44px] text-base text-right focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+          />
+        </div>
+      </div>
+      <div className="flex items-center justify-between pt-1">
+        <div className="text-sm text-gray-600">
+          合計: <span className="text-base font-bold text-gray-900 ml-1">{editData.totalAmount.toLocaleString()} 円</span>
+        </div>
+        <button
+          type="button"
+          onClick={() => onDelete(item.id)}
+          className="flex items-center justify-center min-h-[44px] min-w-[44px] rounded-md border border-gray-200 text-gray-400 hover:text-red-600 hover:border-red-200 hover:bg-red-50 transition-colors"
+          title="削除"
+          aria-label="削除"
+        >
+          <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  );
+};
+
 export const InventoryScreen: React.FC = () => {
   const currentYearData = useStore((state) => state.getCurrentYearData());
   const appData = useStore((state) => state.appData);
@@ -175,19 +259,92 @@ export const InventoryScreen: React.FC = () => {
         </div>
       </div>
 
-      <div className="bg-white shadow sm:rounded-lg overflow-hidden flex flex-col">
-        <div className="px-4 py-5 sm:px-6 flex justify-between items-center border-b border-gray-200 bg-gray-50">
+      <div className="bg-white shadow rounded-lg overflow-hidden flex flex-col">
+        <div className="px-4 py-4 sm:py-5 sm:px-6 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 border-b border-gray-200 bg-gray-50">
           <div>
             <h3 className="text-lg leading-6 font-medium text-gray-900">期末棚卸帳</h3>
-            <p className="mt-1 text-sm text-gray-500">一覧を直接編集できます。単価と数量を入力すると合計が自動計算されます。</p>
+            <p className="mt-1 text-xs sm:text-sm text-gray-500">一覧を直接編集できます。単価と数量を入力すると合計が自動計算されます。</p>
           </div>
-          <div className="text-right">
-            <span className="text-sm text-gray-500 mr-2">期末棚卸合計</span>
-            <span className="text-2xl font-bold text-gray-900">{totalInventoryAmount.toLocaleString()} <span className="text-base font-normal">円</span></span>
+          <div className="flex items-baseline justify-between sm:block sm:text-right border-t sm:border-t-0 border-gray-200 pt-2 sm:pt-0 shrink-0">
+            <span className="text-xs sm:text-sm text-gray-500 sm:mr-2">期末棚卸合計</span>
+            <span className="text-xl sm:text-2xl font-bold text-gray-900 whitespace-nowrap">{totalInventoryAmount.toLocaleString()} <span className="text-sm sm:text-base font-normal">円</span></span>
+          </div>
+        </div>
+
+        {/* モバイル用 入力フォーム＋一覧カード */}
+        <div className="md:hidden">
+          <div className="p-4 bg-blue-50/60 border-b-2 border-blue-200 space-y-3">
+            <div className="text-xs font-bold text-blue-800">棚卸商品を追加</div>
+            <div>
+              <label className="block text-xs font-medium text-blue-900 mb-1">商品名 <span className="text-red-500">*</span></label>
+              <input
+                type="text"
+                value={newItemName}
+                onChange={(e) => setNewItemName(e.target.value)}
+                onKeyDown={handleKeyDown}
+                placeholder="棚卸商品を追加..."
+                className="block w-full rounded-md border border-blue-200 bg-white px-3 py-2 min-h-[44px] text-base text-blue-900 placeholder-blue-300 font-medium focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-medium text-blue-900 mb-1">仕入単価 (円) <span className="text-red-500">*</span></label>
+                <input
+                  type="number"
+                  inputMode="numeric"
+                  value={newUnitPrice}
+                  onChange={(e) => setNewUnitPrice(parseInt(e.target.value, 10) || '')}
+                  onKeyDown={handleKeyDown}
+                  placeholder="0"
+                  className="block w-full rounded-md border border-blue-200 bg-white px-3 py-2 min-h-[44px] text-base text-right font-medium text-blue-900 placeholder-blue-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-blue-900 mb-1">数量 <span className="text-red-500">*</span></label>
+                <input
+                  type="number"
+                  inputMode="numeric"
+                  value={newQuantity}
+                  onChange={(e) => setNewQuantity(parseInt(e.target.value, 10) || '')}
+                  onKeyDown={handleKeyDown}
+                  placeholder="0"
+                  className="block w-full rounded-md border border-blue-200 bg-white px-3 py-2 min-h-[44px] text-base text-right font-medium text-blue-900 placeholder-blue-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                />
+              </div>
+            </div>
+            <div className="flex items-center justify-between text-sm text-blue-900 bg-blue-100/60 px-3 py-2 rounded-md">
+              <span>合計金額</span>
+              <span className="font-bold">{newTotalAmount.toLocaleString()} 円</span>
+            </div>
+            <button
+              type="button"
+              onClick={handleAddInventory}
+              disabled={!newItemName || newUnitPrice === '' || newQuantity === ''}
+              className="w-full text-white bg-blue-600 hover:bg-blue-700 disabled:bg-blue-300 disabled:cursor-not-allowed rounded-md px-4 py-2.5 min-h-[44px] text-base font-bold transition-colors shadow-sm"
+            >
+              商品を追加
+            </button>
+          </div>
+
+          <div>
+            {inventory.map((item) => (
+              <InventoryMobileCard
+                key={item.id}
+                item={item}
+                onUpdate={handleUpdateInventory}
+                onDelete={handleDeleteInventory}
+              />
+            ))}
+            {inventory.length === 0 && (
+              <div className="py-10 text-center text-sm text-gray-400 bg-white">
+                棚卸データがありません
+              </div>
+            )}
           </div>
         </div>
         
-        <div className="overflow-x-auto">
+        {/* PC用 テーブル（既存のキーボード操作・Tab移動を維持） */}
+        <div className="hidden md:block overflow-x-auto">
           <table className="min-w-full divide-y divide-gray-200 border-b border-gray-200">
             <thead className="bg-gray-100">
               <tr>

@@ -1,4 +1,4 @@
-import type { YearData } from '../types';
+import type { YearData } from '../types/index.ts';
 
 /**
  * 費用の按分計算（事業用のみの金額を返す）
@@ -7,7 +7,7 @@ export const calculateApportionedExpense = (
   amount: number,
   isApportioned: boolean | string | undefined, // 古いデータの文字列混入に対応
   apportionRate: number,
-  itemApportionRate?: number // 追加：費目ごとの按分率 (1-100)
+  itemApportionRate?: number // 費目ごとの按分率 (1-100)
 ): number => {
   // 費目ごとの按分率（1〜100%）が設定されている場合はそれを優先
   if (itemApportionRate !== undefined) {
@@ -38,18 +38,40 @@ export const calculateCostOfSales = (
  */
 export const calculateSummary = (yearData: YearData) => {
   // 売上合計
-  const totalSales = yearData.sales.reduce((sum: number, sale: any) => sum + sale.amount, 0);
-  
+  const totalSales = yearData.sales.reduce((sum, sale) => sum + (sale.amount || 0), 0);
+
+  // 雑収入・家事消費等（未設定時は0）
+  const miscIncome = yearData.miscIncome || 0;
+  const householdConsumption = yearData.householdConsumption || 0;
+  const totalRevenue = totalSales + miscIncome + householdConsumption;
+
+  // 源泉徴収税額の年間合計（未設定時は0）
+  const totalWithholdingTax = yearData.sales.reduce(
+    (sum, sale) => sum + (sale.withholdingTax || 0),
+    0
+  );
+
   // 仕入合計
-  const totalPurchases = yearData.purchases.reduce((sum: number, p: any) => sum + p.amount, 0);
-  
+  const totalPurchases = yearData.purchases.reduce((sum, p) => sum + (p.amount || 0), 0);
+
   // 費用合計（按分後）
-  const totalExpenses = yearData.expenses.reduce((sum: number, exp: any) => {
-    return sum + calculateApportionedExpense(exp.amount, exp.isApportioned, yearData.apportionRate, exp.apportionRate);
+  const totalExpenses = yearData.expenses.reduce((sum, exp) => {
+    return (
+      sum +
+      calculateApportionedExpense(
+        exp.amount,
+        exp.isApportioned,
+        yearData.apportionRate,
+        exp.apportionRate
+      )
+    );
   }, 0);
 
   // 期末在庫合計
-  const closingInventory = yearData.inventory.reduce((sum: number, item: any) => sum + item.totalAmount, 0);
+  const closingInventory = yearData.inventory.reduce(
+    (sum, item) => sum + (item.totalAmount || 0),
+    0
+  );
 
   // 売上原価
   const costOfSales = calculateCostOfSales(
@@ -59,14 +81,18 @@ export const calculateSummary = (yearData: YearData) => {
   );
 
   // 所得金額 (青色申告特別控除前)
-  const income = totalSales - costOfSales - totalExpenses;
+  const income = totalRevenue - costOfSales - totalExpenses;
 
   return {
     totalSales,
+    miscIncome,
+    householdConsumption,
+    totalRevenue,
+    totalWithholdingTax,
     totalPurchases,
     totalExpenses,
     closingInventory,
     costOfSales,
-    income
+    income,
   };
 };

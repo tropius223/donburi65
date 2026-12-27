@@ -118,10 +118,11 @@
                             <h3 class="text-xl font-bold mb-4 flex items-center gap-2 text-slate-800">
                                 費用帳
                             </h3>
-                            <p class="text-slate-600 mb-6">毎月の経費を入力するマトリクス表です。列ごとに任意の名称（例：スマホ代）を設定し、正規の勘定科目（例：通信費）を紐づけます。列の追加・削除も自由に行えます。</p>
+                            <p class="text-slate-600 mb-4">毎月の経費を入力するマトリクス表です。小規模な事業では勘定科目を増やすほど入力の手間と迷いが増えるため、初期状態では<strong>基本7科目（地代家賃・接待交際費・給料賃金・外注工賃・減価償却費・租税公課＋雑費）</strong>に絞って表示しています。</p>
+                            <p class="text-slate-600 mb-6">税務上区別が必要な科目以外は、ソフト利用料・通信費・光熱費・消耗品・支払手数料などもすべて「雑費（その他経費まとめ）」にまとめて入力できます。詳細に分けたい場合は、画面右上の切替ボタンから全18科目をいつでも選択できます。</p>
                             <div class="bg-orange-50 rounded-xl p-6 border border-orange-100">
                                 <h4 class="font-bold text-orange-800 mb-2">経費の事業用按分について</h4>
-                                <p class="text-slate-700">費用帳の各列で「按分：有」に設定すると、画面上部で入力した「事業用按分比率」が自動的に掛け合わされます。プライベート分を差し引いた金額のみが経費として計上される仕組みです。</p>
+                                <p class="text-slate-700">費用帳の各列ごとに按分率（1〜100%）を設定できます。自宅家賃や光熱費・自宅ネットなどの家事関連費に按分率を設定すると、プライベート分を差し引いた事業用金額のみが自動計算されます。列の名称は自由に付けられるため、科目を「雑費」にまとめても内訳を分かりやすく残せます。</p>
                             </div>
                         </div>
                     </div>
@@ -146,25 +147,25 @@
             <section id="output">
                 <div class="flex items-center gap-4 mb-6">
                     <div class="step-number text-white w-10 h-10 rounded-full flex items-center justify-center font-black text-lg shrink-0">4</div>
-                    <h2 class="text-2xl font-black text-slate-800">有料機能（青色申告・帳票タブ）</h2>
+                    <h2 class="text-2xl font-black text-slate-800">青色申告・帳票タブ</h2>
                 </div>
                 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm h-full relative overflow-hidden">
-                        <div class="absolute top-0 right-0 bg-orange-600 text-white text-[10px] font-bold px-3 py-1 rounded-bl-lg">PAID</div>
+                        <div class="absolute top-0 right-0 bg-orange-600 text-white text-[10px] font-bold px-3 py-1 rounded-bl-lg">FREE</div>
                         <h3 class="text-xl font-bold mb-4 text-slate-800">青色申告</h3>
                         <p class="text-slate-600 mb-4">入力されたデータに基づき、青色申告決算書に必要な売上、経費の集計、貸借対照表の数値を自動算出します。</p>
-                        <p class="text-xs text-orange-600 font-bold">※具体的な数値を閲覧し、e-Tax等へ転記するには有料購読が必要です。</p>
+                        <p class="text-xs text-orange-600 font-bold">※具体的な数値の閲覧も、e-Tax等への転記も無料です。</p>
                     </div>
                     <div class="bg-slate-900 text-white p-8 rounded-2xl shadow-xl h-full flex flex-col justify-between relative overflow-hidden border border-slate-700">
                         <div class="relative z-10">
-                            <div class="absolute -top-4 -right-4 bg-orange-600 text-white text-[10px] font-bold px-3 py-1 rounded-bl-lg">PAID</div>
+                            <div class="absolute -top-4 -right-4 bg-orange-600 text-white text-[10px] font-bold px-3 py-1 rounded-bl-lg">FREE</div>
                             <h3 class="text-xl font-bold mb-4 flex items-center gap-2">
                                 帳票の閲覧・出力
                             </h3>
                             <p class="text-slate-400 mb-4">損益計算書、貸借対照表、仕訳帳、総勘定元帳を閲覧・出力できます。</p>
                             <p class="text-sm text-slate-300">
-                                <strong>青色申告データおよび各帳票</strong>の具体的な数値を表示するには、年間2,000円（予定）の有料購読が必要です。未課金状態ではフォーマットのみが確認できます。
+                                <strong>青色申告データおよび各帳票</strong>の具体的な数値は、永年無料で表示・出力できます。
                             </p>
                         </div>
                         <!-- 装飾用のアイコン -->

@@ -42,6 +42,8 @@ export const LoginScreen: React.FC = () => {
           }
         };
         setAppData(initialData);
+        // 初回ログイン＝新規登録として計測する（個人情報は送らない）
+        ReactGA.event({ category: "Authentication", action: "SignUp" });
       }
       setIsAuthenticated(true, email);
 
@@ -132,18 +134,18 @@ export const LoginScreen: React.FC = () => {
           </a>
         </div>
 
-        <div className="max-w-md w-full mt-10 md:mt-0">
+        <div className="max-w-md w-full mt-12 sm:mt-10 md:mt-0">
           {/* ロゴエリア */}
-          <div className="text-center mb-8">
-            <div className="inline-flex items-center justify-center w-16 h-16 bg-white rounded-2xl shadow-sm border border-orange-100 mb-4 overflow-hidden">
-              <span className="text-3xl font-black text-orange-600">65</span>
+          <div className="text-center mb-6 sm:mb-8">
+            <div className="inline-flex items-center justify-center w-14 h-14 sm:w-16 sm:h-16 bg-white rounded-2xl shadow-sm border border-orange-100 mb-3 sm:mb-4 overflow-hidden">
+              <span className="text-2xl sm:text-3xl font-black text-orange-600">65</span>
             </div>
             <h1 className="text-2xl font-black text-gray-900 tracking-tight">どんぶり帳簿</h1>
-            <p className="text-gray-500 text-sm mt-2">売上300万未満の65万円控除を、もっと手軽に。</p>
+            <p className="text-gray-500 text-xs sm:text-sm mt-2">売上300万未満の65万円控除を、もっと手軽に。</p>
           </div>
 
           {/* ログインカード */}
-          <div className="bg-white rounded-[2.5rem] shadow-2xl shadow-orange-900/10 border border-gray-100 p-8 md:p-10 relative overflow-hidden">
+          <div className="bg-white rounded-3xl sm:rounded-[2.5rem] shadow-2xl shadow-orange-900/10 border border-gray-100 p-5 sm:p-8 md:p-10 relative overflow-hidden">
             
             {error && !isLoadingData && (
               <div className="mb-6 bg-red-50 border-l-4 border-red-400 p-4 text-left rounded shadow-sm">
@@ -154,13 +156,13 @@ export const LoginScreen: React.FC = () => {
             {showContent ? (
               <div id="auth-container">
                 {/* コピーライティング */}
-                <h2 className="text-xl font-bold text-gray-800 mb-2 text-center leading-snug">
+                <h2 className="text-lg sm:text-xl font-bold text-gray-800 mb-2 text-center leading-snug">
                   基本操作無料<br />
                   元手なしのビジネスにピッタリの帳簿
                 </h2>
                 <p className="text-gray-400 text-[11px] text-center mb-6 leading-relaxed">
-                  通帳との帳尻合わせ不要<br />
-                  事業の取引だけを入力するシンプルな帳簿です
+                  通帳との帳尻合わせも、細かい勘定科目分けも不要<br />
+                  税務上必要な科目以外はまとめて入力できるシンプルな帳簿です
                 </p>
 
                 {/* ログインボタン（プレビュー画像の上に配置） */}
@@ -230,35 +232,35 @@ export const LoginScreen: React.FC = () => {
                             家賃<br/><span className="text-[6px] text-gray-500 font-normal">地代家賃</span>
                           </div>
                           <div className="p-1 border-r border-gray-200 text-blue-600 font-bold leading-tight">
-                            光熱費<br/><span className="text-[6px] text-gray-500 font-normal">水道光熱費</span>
+                            自宅按分<br/><span className="text-[6px] text-gray-500 font-normal">雑費</span>
                           </div>
                           <div className="p-1 text-blue-600 font-bold leading-tight">
-                            通信費<br/><span className="text-[6px] text-gray-500 font-normal">通信費</span>
+                            事業経費<br/><span className="text-[6px] text-gray-500 font-normal">雑費</span>
                           </div>
                         </div>
 
                         {/* テーブル行 1月 */}
                         <div className="grid grid-cols-4 border-b border-gray-100 text-right font-mono">
-                          <div className="py-1 px-1.5 border-r border-gray-100 text-center text-gray-600 font-sans">1月</div>
-                          <div className="py-1 px-1.5 border-r border-gray-100 text-gray-500">[80,000]</div>
-                          <div className="py-1 px-1.5 border-r border-gray-100 text-gray-500">[4,320]</div>
-                          <div className="py-1 px-1.5 text-gray-500">[5,500]</div>
+                          <div className="py-1 px-1 sm:px-1.5 border-r border-gray-100 text-center text-gray-600 font-sans whitespace-nowrap">1月</div>
+                          <div className="py-1 px-1 sm:px-1.5 border-r border-gray-100 text-gray-500 whitespace-nowrap">[80,000]</div>
+                          <div className="py-1 px-1 sm:px-1.5 border-r border-gray-100 text-gray-500 whitespace-nowrap">[4,320]</div>
+                          <div className="py-1 px-1 sm:px-1.5 text-gray-500 whitespace-nowrap">[5,500]</div>
                         </div>
 
                         {/* テーブル行 2月 */}
                         <div className="grid grid-cols-4 border-b border-gray-100 text-right font-mono">
-                          <div className="py-1 px-1.5 border-r border-gray-100 text-center text-gray-600 font-sans">2月</div>
-                          <div className="py-1 px-1.5 border-r border-gray-100 text-gray-500">[80,000]</div>
-                          <div className="py-1 px-1.5 border-r border-gray-100 text-gray-500">[2,390]</div>
-                          <div className="py-1 px-1.5 text-gray-500">[5,500]</div>
+                          <div className="py-1 px-1 sm:px-1.5 border-r border-gray-100 text-center text-gray-600 font-sans whitespace-nowrap">2月</div>
+                          <div className="py-1 px-1 sm:px-1.5 border-r border-gray-100 text-gray-500 whitespace-nowrap">[80,000]</div>
+                          <div className="py-1 px-1 sm:px-1.5 border-r border-gray-100 text-gray-500 whitespace-nowrap">[2,390]</div>
+                          <div className="py-1 px-1 sm:px-1.5 text-gray-500 whitespace-nowrap">[5,500]</div>
                         </div>
 
                          {/* テーブル行 3月 */}
                         <div className="grid grid-cols-4 text-right font-mono bg-gray-50/50">
-                          <div className="py-1 px-1.5 border-r border-gray-100 text-center text-gray-600 font-sans">3月</div>
-                          <div className="py-1 px-1.5 border-r border-gray-100 text-gray-500">[80,000]</div>
-                          <div className="py-1 px-1.5 border-r border-gray-100 text-gray-500">[3,150]</div>
-                          <div className="py-1 px-1.5 text-gray-500">[5,500]</div>
+                          <div className="py-1 px-1 sm:px-1.5 border-r border-gray-100 text-center text-gray-600 font-sans whitespace-nowrap">3月</div>
+                          <div className="py-1 px-1 sm:px-1.5 border-r border-gray-100 text-gray-500 whitespace-nowrap">[80,000]</div>
+                          <div className="py-1 px-1 sm:px-1.5 border-r border-gray-100 text-gray-500 whitespace-nowrap">[3,150]</div>
+                          <div className="py-1 px-1 sm:px-1.5 text-gray-500 whitespace-nowrap">[5,500]</div>
                         </div>
 
                       </div>
