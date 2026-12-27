@@ -244,6 +244,11 @@ export const InventoryScreen: React.FC = () => {
 // ... return部 以降は変更なし ...
   return (
     <div className="space-y-6">
+      <div className="bg-amber-50 border border-amber-300 rounded-lg p-4 text-sm text-amber-900 leading-relaxed">
+        <strong>どんぶり帳簿は、仕入・在庫のない事業向けです。</strong>
+        仕入・棚卸は期末の売上原価を計算するための最低限の記録のみで、掛仕入の買掛金・支払管理、在庫の自動増減や期中の在庫・粗利の把握、棚卸の評価方法（移動平均法など）や評価損・減耗の処理、返品・値引の区分、消費税・インボイスの税区分には対応していません。仕入が事業の中心の場合は、対応した会計ソフトの利用をおすすめします。
+      </div>
+
       <div className="bg-yellow-50 border-l-4 border-yellow-400 p-4 rounded-md">
         <div className="flex">
           <div className="flex-shrink-0">
