@@ -308,9 +308,6 @@ function App() {
             <span className="font-bold text-gray-800">どんぶり帳簿</span>
             <div className="flex items-center gap-3">
               {renderSaveStatus()}
-              <a href="/?mobile=0" className="text-sm font-medium text-gray-500 hover:text-gray-700">
-                PC版
-              </a>
               <button
                 onClick={handleLogout}
                 className="text-sm font-medium text-gray-500 hover:text-gray-700"
