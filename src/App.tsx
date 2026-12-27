@@ -63,13 +63,23 @@ function App() {
   });
 
   const isDemo = useMemo(() => isDemoMode(), []);
-  // スマホ用入力ページ（?mobile=1 または /mobile）: 売上・費用のみ、他タブは表示しない
-  const isMobile = useMemo(
-    () =>
-      new URLSearchParams(window.location.search).get('mobile') === '1' ||
-      window.location.pathname === '/mobile',
-    []
-  );
+  // スマホ用入力ページ: ?mobile=1 / /mobile で明示、?mobile=0 でPC版。
+  // 指定がなければ、スマホ幅ではスマホ用ページを既定にする（選択は端末に保存）
+  const isMobile = useMemo(() => {
+    const param = new URLSearchParams(window.location.search).get('mobile');
+    if (param === '1' || window.location.pathname === '/mobile') {
+      localStorage.setItem('donburi-view', 'mobile');
+      return true;
+    }
+    if (param === '0') {
+      localStorage.setItem('donburi-view', 'pc');
+      return false;
+    }
+    const saved = localStorage.getItem('donburi-view');
+    if (saved === 'mobile') return true;
+    if (saved === 'pc') return false;
+    return window.matchMedia('(max-width: 768px)').matches;
+  }, []);
   const [saveStatus, setSaveStatus] = useState<'saved' | 'saving' | 'unsaved' | 'error'>('saved');
   const [saveAuthError, setSaveAuthError] = useState(false);
   const [showShortcutHelp, setShowShortcutHelp] = useState(false);
@@ -298,6 +308,9 @@ function App() {
             <span className="font-bold text-gray-800">どんぶり帳簿</span>
             <div className="flex items-center gap-3">
               {renderSaveStatus()}
+              <a href="/?mobile=0" className="text-sm font-medium text-gray-500 hover:text-gray-700">
+                PC版
+              </a>
               <button
                 onClick={handleLogout}
                 className="text-sm font-medium text-gray-500 hover:text-gray-700"
