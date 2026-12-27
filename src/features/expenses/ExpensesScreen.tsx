@@ -295,7 +295,7 @@ const ColumnHeader = ({
           value={col.category}
           onChange={(e) => onUpdate('category', e.target.value)}
           className="w-full text-xs text-gray-700 border border-gray-200 rounded px-1 py-1 focus:ring-2 focus:ring-blue-500"
-          title="税務上区別が必要な科目以外は「雑費（その他経費まとめ）」を選べます"
+          title="区別が必要な科目以外は「雑費（その他経費まとめ）」に集約する設計です"
         >
           {!isStandardAccountCategory(col.category) && (
             <option value={col.category} disabled>
@@ -343,10 +343,12 @@ const ColumnHeader = ({
         </button>
         <div className="flex items-center">
           <input
-            type="number"
-            min="1"
-            max="100"
+            type="text"
+            inputMode="numeric"
             value={rateInput}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') (e.target as HTMLInputElement).blur();
+            }}
             onChange={(e) => setRateInput(parseInt(e.target.value, 10) || 0)}
             onBlur={() => {
               let validRate = rateInput;
@@ -355,7 +357,6 @@ const ColumnHeader = ({
               setRateInput(validRate);
               if (validRate !== col.apportionRate) {
                 onUpdate('apportionRate', validRate);
-                onUpdate('isApportioned', validRate < 100);
               }
             }}
             className={`w-10 text-xs text-right focus:outline-none font-bold bg-transparent ${
@@ -849,7 +850,7 @@ const ExpenseCell: React.FC<{
         )
       : 0;
   const cellBorder = colApportionRate < 100 ? 'border-blue-300' : 'border-gray-200';
-  const bgColor = hasDetails ? 'bg-gray-100' : 'bg-transparent';
+  const bgColor = isMultipleDetails ? 'bg-gray-100' : 'bg-transparent focus:bg-white';
   const textColor = isMultipleDetails ? 'text-gray-500 font-bold' : 'text-gray-900';
 
   return (
@@ -890,7 +891,7 @@ const ExpenseCell: React.FC<{
           }
         />
         {colApportionRate < 100 && amount !== '' && amount !== 0 && (
-          <div className="absolute inset-0 flex items-center justify-center text-xs text-blue-700 opacity-0 group-hover:opacity-100 pointer-events-none bg-white/90">
+          <div className="absolute inset-0 flex items-center justify-center text-xs text-blue-700 opacity-0 group-hover:opacity-100 group-focus-within:opacity-0 pointer-events-none bg-white/90">
             按分後 {apportioned.toLocaleString()}
           </div>
         )}
@@ -1071,11 +1072,12 @@ const MobileExpenseCard: React.FC<{
               <label className="block text-xs font-medium text-gray-600 mb-1">家事按分率 (%)</label>
               <div className="relative">
                 <input
-                  type="number"
+                  type="text"
                   inputMode="numeric"
-                  min={1}
-                  max={100}
                   value={rateDraft ?? String(colApportionRate)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') (e.target as HTMLInputElement).blur();
+                  }}
                   onChange={(e) => setRateDraft(e.target.value)}
                   onBlur={() => {
                     if (rateDraft !== null) {
@@ -1084,7 +1086,6 @@ const MobileExpenseCard: React.FC<{
                       if (validRate > 100) validRate = 100;
                       if (validRate !== col.apportionRate) {
                         onUpdateColumn('apportionRate', validRate);
-                        onUpdateColumn('isApportioned', validRate < 100);
                       }
                       setRateDraft(null);
                     }
@@ -1261,7 +1262,11 @@ export const ExpensesScreen: React.FC = () => {
     const newColumns = [...columns];
     const oldLabel = newColumns[colIndex].label;
 
-    newColumns[colIndex] = { ...newColumns[colIndex], [field]: value };
+    newColumns[colIndex] = {
+      ...newColumns[colIndex],
+      [field]: value,
+      ...(field === 'apportionRate' ? { isApportioned: (value as number) < 100 } : {}),
+    };
 
     let newExpenses = [...expenses];
 
@@ -1275,9 +1280,15 @@ export const ExpensesScreen: React.FC = () => {
         e.colLabel === newColumns[colIndex].label ? { ...e, category: value as string } : e
       );
     }
-    if (field === 'apportionRate' || field === 'isApportioned') {
+    if (field === 'apportionRate') {
       newExpenses = newExpenses.map((e) =>
-        e.colLabel === newColumns[colIndex].label ? { ...e, [field]: value } : e
+        e.colLabel === newColumns[colIndex].label
+          ? { ...e, apportionRate: value as number, isApportioned: (value as number) < 100 }
+          : e
+      );
+    } else if (field === 'isApportioned') {
+      newExpenses = newExpenses.map((e) =>
+        e.colLabel === newColumns[colIndex].label ? { ...e, isApportioned: value as boolean } : e
       );
     }
 
@@ -1697,9 +1708,10 @@ export const ExpensesScreen: React.FC = () => {
           <div>
             <h3 className="text-lg leading-6 font-medium text-gray-900">費用帳</h3>
             <p className="mt-1 text-xs sm:text-sm text-gray-600">
-              小規模な事業では、税務上区別が必要な科目以外はすべて
+              このアプリでは、区別が必要な科目以外を
               <strong>「雑費（その他経費まとめ）」</strong>
-              でOKです。ソフト利用料も光熱費も支払手数料も迷わず入力できます。
+              に集約して入力する設計を採用しています。列の名称や日別メモで内訳を残せます。
+              ※科目区分の最終的な判断は、税務署または税理士へご確認ください。
               <br className="hidden sm:inline" />
               <span className="hidden md:inline">
                 セル内で <code className="bg-gray-200/70 px-1 rounded">1200+500</code> の数式計算、

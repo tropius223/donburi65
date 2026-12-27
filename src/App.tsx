@@ -352,9 +352,6 @@ function App() {
                 `}
               >
                 <span>{tab.label}</span>
-                <span className="hidden lg:inline text-[10px] font-mono text-gray-400">
-                  {idx + 1}
-                </span>
               </button>
             ))}
           </nav>
