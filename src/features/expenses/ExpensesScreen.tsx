@@ -9,7 +9,6 @@ import {
   consolidateDetailedCategories,
   generateUniqueColumnLabel,
   hasDetailedCategoriesInUse,
-  isDetailedAccountCategory,
   isStandardAccountCategory,
   resolveExpenseColumns,
 } from '../../utils/accounts';
@@ -209,7 +208,6 @@ const ColumnHeader = ({
   onMove,
   onOpenApportionCalc,
   globalApportionRate,
-  accountMode,
 }: {
   col: ExpenseColumn;
   colIndex: number;
@@ -219,7 +217,6 @@ const ColumnHeader = ({
   onMove: (direction: -1 | 1) => void;
   onOpenApportionCalc: () => void;
   globalApportionRate: number;
-  accountMode: 'minimal' | 'full';
 }) => {
   const [label, setLabel] = useState(col.label);
   const [rateInput, setRateInput] = useState(
@@ -302,27 +299,20 @@ const ColumnHeader = ({
               {col.category}
             </option>
           )}
-          {accountMode === 'minimal' && isDetailedAccountCategory(col.category) && (
-            <optgroup label="設定中の詳細科目（既存データ）">
-              <option value={col.category}>{col.category}（詳細）</option>
-            </optgroup>
-          )}
-          <optgroup label="基本科目（推奨・7科目）">
+          <optgroup label="基本科目（推奨）">
             {MINIMAL_ACCOUNT_CATEGORY_META.map((meta) => (
               <option key={meta.value} value={meta.value}>
                 {meta.minimalLabel}
               </option>
             ))}
           </optgroup>
-          {accountMode === 'full' && (
-            <optgroup label="詳細科目（区別したい場合のみ）">
+          <optgroup label="詳細科目（区別したい場合のみ）">
               {DETAILED_ACCOUNT_CATEGORY_META.map((meta) => (
                 <option key={meta.value} value={meta.value}>
                   {meta.value}
                 </option>
               ))}
             </optgroup>
-          )}
         </select>
       </div>
       <div
@@ -347,7 +337,11 @@ const ColumnHeader = ({
             inputMode="numeric"
             value={rateInput}
             onKeyDown={(e) => {
-              if (e.key === 'Enter') (e.target as HTMLInputElement).blur();
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                (e.target as HTMLInputElement).blur();
+                document.getElementById(`expense-input-${colIndex}-1`)?.focus();
+              }
             }}
             onChange={(e) => setRateInput(parseInt(e.target.value, 10) || 0)}
             onBlur={() => {
@@ -709,6 +703,7 @@ const ExpenseCell: React.FC<{
     col.apportionRate ?? (col.isApportioned ? Math.round(globalApportionRate * 100) : 100);
 
   const [display, setDisplay] = useState('');
+  const [isFocused, setIsFocused] = useState(false);
 
   useEffect(() => {
     if (amount === '' || amount === 0) {
@@ -733,12 +728,14 @@ const ExpenseCell: React.FC<{
   };
 
   const handleFocus = () => {
+    setIsFocused(true);
     if (isMultipleDetails || !display) return;
     const raw = display.replace(/^\[|\]$/g, '');
     setDisplay(raw);
   };
 
   const handleBlur = () => {
+    setIsFocused(false);
     if (isMultipleDetails) return;
     commitCurrentDisplay();
   };
@@ -891,7 +888,7 @@ const ExpenseCell: React.FC<{
           }
         />
         {colApportionRate < 100 && amount !== '' && amount !== 0 && (
-          <div className="absolute inset-0 flex items-center justify-center text-xs text-blue-700 opacity-0 group-hover:opacity-100 group-focus-within:opacity-0 pointer-events-none bg-white/90">
+          <div className={`absolute inset-0 flex items-center justify-center text-xs text-blue-700 pointer-events-none bg-white/90 ${isFocused ? 'opacity-0' : 'opacity-0 group-hover:opacity-100'}`}>
             按分後 {apportioned.toLocaleString()}
           </div>
         )}
@@ -908,7 +905,6 @@ const MobileExpenseCard: React.FC<{
   prevMonthAmount?: number;
   columnTotal: number;
   globalApportionRate: number;
-  accountMode: 'minimal' | 'full';
   isSettingsOpen: boolean;
   onToggleSettings: () => void;
   onUpdateColumn: (field: keyof ExpenseColumn, value: string | boolean | number) => void;
@@ -931,7 +927,6 @@ const MobileExpenseCard: React.FC<{
   prevMonthAmount,
   columnTotal,
   globalApportionRate,
-  accountMode,
   isSettingsOpen,
   onToggleSettings,
   onUpdateColumn,
@@ -1045,27 +1040,20 @@ const MobileExpenseCard: React.FC<{
                     {col.category}
                   </option>
                 )}
-                {accountMode === 'minimal' && isDetailedAccountCategory(col.category) && (
-                  <optgroup label="設定中の詳細科目（既存データ）">
-                    <option value={col.category}>{col.category}（詳細）</option>
-                  </optgroup>
-                )}
-                <optgroup label="基本科目（推奨・7科目）">
+                      <optgroup label="基本科目（推奨）">
                   {MINIMAL_ACCOUNT_CATEGORY_META.map((meta) => (
                     <option key={meta.value} value={meta.value}>
                       {meta.minimalLabel}
                     </option>
                   ))}
                 </optgroup>
-                {accountMode === 'full' && (
-                  <optgroup label="詳細科目（区別したい場合のみ）">
+                <optgroup label="詳細科目（区別したい場合のみ）">
                     {DETAILED_ACCOUNT_CATEGORY_META.map((meta) => (
                       <option key={meta.value} value={meta.value}>
                         {meta.value}
                       </option>
                     ))}
                   </optgroup>
-                )}
               </select>
             </div>
             <div>
@@ -1139,7 +1127,7 @@ const MobileExpenseCard: React.FC<{
             onBlur={handleBlur}
             placeholder="0（数式可: 1200+500）"
             className={`w-full rounded-md border pl-3 pr-8 py-2 min-h-[44px] text-base text-right font-medium focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
-              hasDetails ? 'bg-gray-100 border-gray-300' : 'bg-white border-gray-300'
+              hasDetails ? 'bg-gray-100 focus:bg-white border-gray-300' : 'bg-white border-gray-300'
             }`}
           />
           <span className="absolute inset-y-0 right-3 flex items-center text-sm text-gray-400 pointer-events-none">
@@ -1211,23 +1199,7 @@ export const ExpensesScreen: React.FC = () => {
   const expenses = currentYearData.expenses || [];
   const columns = resolveExpenseColumns(currentYearData);
   const globalRate = currentYearData.apportionRate ?? 1;
-  const accountMode: 'minimal' | 'full' = currentYearData.accountMode ?? 'minimal';
   const hasDetailedInUse = hasDetailedCategoriesInUse(columns, expenses);
-
-  const handleChangeAccountMode = (nextMode: 'minimal' | 'full') => {
-    if (accountMode === nextMode) return;
-    setAppData({
-      ...appData,
-      years: {
-        ...appData.years,
-        [currentYear]: {
-          ...currentYearData,
-          accountMode: nextMode,
-        },
-      },
-    });
-    addLog('勘定科目表示モードの変更', nextMode === 'minimal' ? 'シンプル（7科目）' : '全18科目');
-  };
 
   const handleConsolidateDetailed = () => {
     const confirmed = window.confirm(
@@ -1246,7 +1218,6 @@ export const ExpensesScreen: React.FC = () => {
           ...currentYearData,
           expenseColumns: result.columns,
           expenses: result.expenses,
-          accountMode: 'minimal',
         },
       },
     });
@@ -1725,11 +1696,11 @@ export const ExpensesScreen: React.FC = () => {
             </p>
             <details className="mt-2 text-xs text-gray-500">
               <summary className="cursor-pointer font-medium text-blue-700 hover:underline py-1">
-                最小7科目の考え方（なぜ科目を絞っているのか）
+                基本科目の考え方（なぜ科目を絞っているのか）
               </summary>
               <div className="mt-2 p-3 bg-white border border-gray-200 rounded-md space-y-1.5 leading-relaxed">
                 <p>
-                  <strong>基本科目（7科目）：</strong>
+                  <strong>基本科目：</strong>
                   地代家賃・接待交際費・給料賃金・外注工賃・減価償却費・租税公課（申告の内訳や税務確認で区別が必要な科目）＋
                   <strong>雑費</strong>（その他の事業経費まとめ）
                 </p>
@@ -1737,7 +1708,7 @@ export const ExpensesScreen: React.FC = () => {
                   科目を増やすほど「これは通信費？消耗品費？支払手数料？」という迷いと手間が増えます。列の名称（例：自宅按分経費、事業経費まとめ）や日別メモで内訳を残しつつ、科目は最小限に絞って記帳を続けやすくしています。
                 </p>
                 <p className="text-gray-400">
-                  ※詳細に分類したい場合は切替から全18科目をいつでも選べます。勘定科目の区分は事業実態や継続性により異なるため、個別の判断は税務署または税理士へご確認ください。
+                  ※詳細科目も科目プルダウンからいつでも選べます。勘定科目の区分は事業実態や継続性により異なるため、個別の判断は税務署または税理士へご確認ください。
                 </p>
               </div>
             </details>
@@ -1750,34 +1721,6 @@ export const ExpensesScreen: React.FC = () => {
               </span>
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <div
-                className="inline-flex rounded-md border border-gray-300 bg-white p-0.5 text-xs"
-                role="group"
-                aria-label="勘定科目表示モード"
-              >
-                <button
-                  type="button"
-                  onClick={() => handleChangeAccountMode('minimal')}
-                  className={`px-2.5 py-1.5 sm:py-1 rounded font-medium transition-colors ${
-                    accountMode === 'minimal'
-                      ? 'bg-blue-600 text-white'
-                      : 'text-gray-600 hover:bg-gray-100'
-                  }`}
-                >
-                  シンプル（7科目）
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleChangeAccountMode('full')}
-                  className={`px-2.5 py-1.5 sm:py-1 rounded font-medium transition-colors ${
-                    accountMode === 'full'
-                      ? 'bg-blue-600 text-white'
-                      : 'text-gray-600 hover:bg-gray-100'
-                  }`}
-                >
-                  全18科目
-                </button>
-              </div>
               {hasDetailedInUse && (
                 <button
                   type="button"
@@ -1900,7 +1843,6 @@ export const ExpensesScreen: React.FC = () => {
                     prevMonthAmount={prevExp?.amount}
                     columnTotal={getColumnTotal(col.label)}
                     globalApportionRate={globalRate}
-                    accountMode={accountMode}
                     isSettingsOpen={expandedColIndex === idx}
                     onToggleSettings={() =>
                       setExpandedColIndex((cur) => (cur === idx ? null : idx))
@@ -1973,7 +1915,6 @@ export const ExpensesScreen: React.FC = () => {
                     onMove={(dir) => handleMoveColumn(idx, dir)}
                     onOpenApportionCalc={() => setApportionCalcIdx(idx)}
                     globalApportionRate={globalRate}
-                    accountMode={accountMode}
                   />
                 ))}
                 <th className="border-b border-r border-gray-300 bg-gray-50 w-16 align-middle text-center">

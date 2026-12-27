@@ -188,17 +188,6 @@ export const SettingsScreen: React.FC = () => {
     }
   };
 
-  const handleToggleInventoryTabs = (show: boolean) => {
-    setAppData({
-      ...appData,
-      preferences: {
-        ...appData.preferences,
-        showInventoryTabs: show,
-      },
-    });
-    addLog('表示設定の変更', `仕入・棚卸タブ: ${show ? '表示' : '非表示'}`);
-  };
-
   const handleDownloadJsonBackup = () => {
     const json = JSON.stringify(appData, null, 2);
     const blob = new Blob([json], { type: 'application/json;charset=utf-8;' });
@@ -335,39 +324,7 @@ export const SettingsScreen: React.FC = () => {
     return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
   };
 
-  const showInventoryPref = appData.preferences?.showInventoryTabs !== false;
-  const hasCurrentPurchaseOrInventory =
-    currentYearData.purchases.length > 0 || currentYearData.inventory.length > 0;
   const logs = appData.logs || [];
-
-  const renderDebugInfo = () => {
-    const prevYearData = appData?.years[prevYear];
-    if (!prevYearData) return <p className="text-gray-500">前年のデータは存在しません。</p>;
-
-    const prevSales = prevYearData.sales || [];
-    const uncollectedSales = prevSales
-      .filter((s) => !s.depositDate || s.depositDate > `${prevYear}-12-31`)
-      .reduce((sum, s) => sum + (s.amount || 0), 0);
-    const collectedSales = prevSales
-      .filter((s) => s.depositDate && s.depositDate <= `${prevYear}-12-31`)
-      .reduce((sum, s) => sum + (s.amount || 0), 0);
-    const calc = calculateCarryOverBalances(prevYearData, prevYear);
-
-    return (
-      <div className="mt-4 p-4 bg-gray-100 rounded text-xs font-mono text-gray-700 space-y-1">
-        <p className="font-bold border-b border-gray-300 mb-2 pb-1">
-          内部データ確認用：前年({prevYear})の計算状況
-        </p>
-        <p>未回収の売上合計 (入金日が未定のもの): {uncollectedSales.toLocaleString()} 円</p>
-        <p>入金済みの売上合計: {collectedSales.toLocaleString()} 円</p>
-        <p>計算された次期繰越の売掛金: {calc['売掛金'].toLocaleString()} 円</p>
-        <p>計算された次期繰越の元入金: {calc['元入金'].toLocaleString()} 円</p>
-        <p className="mt-2 text-gray-500">
-          ※入金済みの売上は、事業主勘定と相殺されるため元入金を増加させません。
-        </p>
-      </div>
-    );
-  };
 
   return (
     <div className="space-y-8">
@@ -630,31 +587,6 @@ export const SettingsScreen: React.FC = () => {
         </div>
       </div>
 
-      {/* 表示設定（仕入・棚卸タブの切替） */}
-      <div className="bg-white shadow rounded-lg p-4 sm:p-6 border-t-4 border-blue-500">
-        <h3 className="text-lg font-medium text-gray-900 border-b pb-3 mb-4">表示・入力設定</h3>
-        <label className="flex items-start gap-3 cursor-pointer">
-          <input
-            type="checkbox"
-            checked={showInventoryPref}
-            onChange={(e) => handleToggleInventoryTabs(e.target.checked)}
-            className="mt-1 h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
-          />
-          <div className="text-sm">
-            <div className="font-medium text-gray-900">「仕入」「棚卸」タブを表示する</div>
-            <p className="text-xs text-gray-500 mt-0.5">
-              商品の仕入・在庫がない個人事業主・副業ワーカーの方はチェックを外すと上部タブがシンプルになります。
-              いつでも再表示でき、過去のデータは削除されません。
-            </p>
-            {!showInventoryPref && hasCurrentPurchaseOrInventory && (
-              <p className="text-xs text-amber-700 mt-1">
-                ※ {currentYear}年度には仕入または棚卸データが登録されているため、安全のため現在もタブを表示しています。
-              </p>
-            )}
-          </div>
-        </label>
-      </div>
-
       {/* データバックアップ・復元・操作履歴 */}
       <div className="bg-white shadow rounded-lg p-4 sm:p-6 border-t-4 border-emerald-500 space-y-5">
         <div>
@@ -749,11 +681,6 @@ export const SettingsScreen: React.FC = () => {
             </div>
           </details>
         )}
-      </div>
-
-      <div className="bg-white shadow rounded-lg p-4 sm:p-6 border-t-4 border-gray-300">
-        <h3 className="text-lg font-medium text-gray-800 border-b pb-3 sm:pb-4 mb-4 sm:mb-6">デバッグ用情報</h3>
-        {renderDebugInfo()}
       </div>
 
       <div className="bg-white shadow rounded-lg p-4 sm:p-6 border-t-4 border-red-500">

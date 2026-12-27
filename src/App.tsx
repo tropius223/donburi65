@@ -46,19 +46,7 @@ function App() {
   const isInitialLoad = useRef(true);
   const autoSaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // 仕入・棚卸タブの表示判定（設定がfalseでも当年に仕入/棚卸データがあれば自動表示して互換性を守る）
-  const currentYearData = appData?.years[currentYear];
-  const hasInventoryOrPurchaseData = Boolean(
-    (currentYearData?.purchases && currentYearData.purchases.length > 0) ||
-      (currentYearData?.inventory && currentYearData.inventory.length > 0)
-  );
-  const showInventoryTabs =
-    appData?.preferences?.showInventoryTabs !== false || hasInventoryOrPurchaseData;
-
-  const visibleTabs = useMemo(
-    () => ALL_TABS.filter((tab) => !('inventoryOnly' in tab) || showInventoryTabs),
-    [showInventoryTabs]
-  );
+  const visibleTabs = ALL_TABS;
 
   // デモモード（?demo=1）: サンプルデータでログイン済み状態にする。Driveへは保存しない
   useEffect(() => {
@@ -100,13 +88,6 @@ function App() {
     setActiveTab(tabId);
     window.location.hash = tabId;
   }, []);
-
-  // 仕入・棚卸タブが非表示になった際に、該当タブを開いていたら売上タブへ戻す
-  useEffect(() => {
-    if (!showInventoryTabs && (activeTab === 'purchases' || activeTab === 'inventory')) {
-      handleTabClick('sales');
-    }
-  }, [showInventoryTabs, activeTab, handleTabClick]);
 
   const handleLogout = () => {
     if (isDemo) {

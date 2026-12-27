@@ -83,7 +83,6 @@ const makeYear = (year: number, scale: number): YearData => {
     purchases: [],
     inventory: [],
     expenseColumns: DEFAULT_EXPENSE_COLUMNS.map((c) => ({ ...c })),
-    accountMode: 'minimal',
     miscIncome: 5000,
     householdConsumption: 0,
     rentDetails: [
@@ -117,6 +116,5 @@ export const createDemoAppData = (): AppData => {
       [String(thisYear)]: makeYear(thisYear, 1),
     },
     logs: [],
-    preferences: { showInventoryTabs: false },
   };
 };

@@ -629,10 +629,6 @@ export const BlueReturnScreen: React.FC = () => {
               </button>
             </div>
 
-            <div className="no-print" style={{ fontSize: '12px', color: '#197f4a', background: '#eaf5ef', border: '1px solid #b7dfc9', borderRadius: '6px', padding: '8px 12px', marginBottom: '14px' }}>
-              💡 <strong>e-Tax転記のコツ：</strong>グレーの金額欄をクリックすると、カンマなしの数字をワンクリックでコピーできます。そのまま確定申告書等作成コーナーへ貼り付けられます。
-            </div>
-
             {/* 確定申告前セルフチェック */}
             {preFilingChecks.length > 0 && (
               <div className="no-print" style={{ border: '1px solid #d1d5db', borderRadius: '6px', padding: '12px 14px', marginBottom: '16px', background: '#f9fafb' }}>
@@ -663,7 +659,7 @@ export const BlueReturnScreen: React.FC = () => {
                         <strong>
                           [{palette.icon}] {item.title}
                         </strong>
-                        <div style={{ marginTop: '2px', opacity: 0.9 }}>{item.detail}</div>
+                        {item.level !== 'ok' && <div style={{ marginTop: '2px', opacity: 0.9 }}>{item.detail}</div>}
                       </div>
                     );
                   })}
@@ -684,7 +680,7 @@ export const BlueReturnScreen: React.FC = () => {
                   <li>「月別の入力」：本画面の月別売上・仕入金額（雑収入がある場合は雑収入欄）を各欄に入力します。</li>
                   <li>「売上（収入）金額の明細」「仕入金額の明細」：取引先名・登録番号・所在地・金額を入力します。</li>
                   <li>「地代家賃の内訳」：自宅兼事務所などの家賃がある場合は、本画面で整理した内訳を入力します。</li>
-                  <li>「損益計算書の入力」：売上原価・経費の各項目（項目番号1〜33）を同じ番号の欄へ入力します（0円の科目は空欄のままでOK。シンプル科目でまとめた経費は「31 雑費」に集計されます）。</li>
+                  <li>「損益計算書の入力」：売上原価・経費の各項目（項目番号1〜33）を同じ番号の欄へ入力します（0円の科目は空欄のままでOK。雑費に集約した経費は「31 雑費」に集計されます）。</li>
                   <li>「貸借対照表（資産負債調）の入力」：資産の部・負債・資本の部の期首／期末を入力します。</li>
                   <li>「青色申告特別控除前の所得金額」が本画面の値と一致することを確認し、控除額を選択します。源泉徴収税額がある場合は、続く確定申告書（第一表・第二表）へ転記してください。</li>
                 </ol>
