@@ -25,6 +25,28 @@ const ALL_TABS = [
 
 const VALID_TAB_IDS: string[] = ALL_TABS.map((t) => t.id);
 
+// デモモードでは帳票・青色申告タブをぼかして、ログインしないと見られないようにする
+function DemoLocked({ onLogin, children }: { onLogin: () => void; children: React.ReactNode }) {
+  return (
+    <div className="relative">
+      <div className="blur-md select-none pointer-events-none" aria-hidden="true">
+        {children}
+      </div>
+      <div className="absolute inset-0 flex items-start justify-center pt-24">
+        <div className="bg-white/95 border border-gray-200 rounded-lg shadow-lg px-6 py-5 text-center mx-4">
+          <p className="text-sm text-gray-700 mb-3">この画面はログイン後にご覧いただけます。</p>
+          <button
+            onClick={onLogin}
+            className="bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-5 py-2.5 rounded transition-colors"
+          >
+            ログインして見る（無料）
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function App() {
   const isAuthenticated = useStore((state) => state.isAuthenticated);
   const userEmail = useStore((state) => state.userEmail);
@@ -350,8 +372,22 @@ function App() {
         {activeTab === 'expenses' && <ExpensesScreen />}
         {activeTab === 'purchases' && <PurchasesScreen />}
         {activeTab === 'inventory' && <InventoryScreen />}
-        {activeTab === 'reports' && <ReportsScreen />}
-        {activeTab === 'blue-return' && <BlueReturnScreen />}
+        {activeTab === 'reports' &&
+          (isDemo ? (
+            <DemoLocked onLogin={handleLogout}>
+              <ReportsScreen />
+            </DemoLocked>
+          ) : (
+            <ReportsScreen />
+          ))}
+        {activeTab === 'blue-return' &&
+          (isDemo ? (
+            <DemoLocked onLogin={handleLogout}>
+              <BlueReturnScreen />
+            </DemoLocked>
+          ) : (
+            <BlueReturnScreen />
+          ))}
         {activeTab === 'settings' && <SettingsScreen />}
       </main>
 
