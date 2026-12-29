@@ -368,7 +368,7 @@
                         <input id="sim-expense" type="number" min="0" step="1" inputmode="numeric" placeholder="例：200000" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-400 focus:outline-none bg-white">
                     </label>
                     <label class="block">
-                        <span class="block text-sm font-bold text-gray-700 mb-1">仮定する所得税率（課税所得に応じた税率）</span>
+                        <span class="block text-sm font-bold text-gray-700 mb-1">所得税率（売上と経費から自動判定）</span>
                         <select id="sim-rate" class="w-full p-3 border border-gray-300 rounded-lg bg-white focus:ring-2 focus:ring-orange-400 focus:outline-none">
                             <option value="5">5%（課税所得195万円以下）</option>
                             <option value="10" selected>10%（〜330万円以下）</option>
@@ -411,7 +411,7 @@
                     <p class="font-bold text-gray-600">前提・注意事項</p>
                     <ul class="list-disc pl-5 space-y-1">
                         <li>あくまで概算の目安であり、実際の税額を保証するものではありません。</li>
-                        <li>入力した売上と経費の差額のみを対象とし、他の所得・基礎控除などの所得控除は考慮していません。税率はご自身の課税所得に応じて選択する仮定値です。</li>
+                        <li>入力した売上と経費の差額のみを対象とし、他の所得・基礎控除などの所得控除は考慮していません。税率は入力した事業所得のみから自動判定しています。本業の給与など他の所得がある場合は、合計の課税所得に応じた税率に変更してください。</li>
                         <li>青色申告特別控除は、事業の所得が控除額に満たない場合はその所得までとして計算しています。</li>
                         <li>復興特別所得税、住民税の均等割、国民健康保険料・社会保険料への影響は含みません。</li>
                         <li>65万円控除には、複式簿記による記帳に加え、e-Taxでの申告または電子帳簿保存などの要件があります。満たさない場合の控除額は異なります（最大55万円または10万円）。</li>
@@ -873,6 +873,15 @@
                 $('sim-tax-diff').textContent = '約 ' + yen(taxW - taxB) + '（概算）';
                 $('sim-result').classList.remove('hidden');
             };
+            let rateManual = false;
+            $('sim-rate').addEventListener('change', () => { rateManual = true; });
+            const autoRate = () => {
+                if (rateManual) return;
+                const profit = Math.max(0, Number($('sim-sales').value || 0) - Number($('sim-expense').value || 0));
+                const brackets = [[1950000, '5'], [3300000, '10'], [6950000, '20'], [9000000, '23'], [Infinity, '33']];
+                $('sim-rate').value = brackets.find(([limit]) => profit <= limit)[1];
+            };
+            ['sim-sales', 'sim-expense'].forEach(id => $(id).addEventListener('input', autoRate));
             runBtn.addEventListener('click', run);
             ['sim-sales', 'sim-expense'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key === 'Enter') run(); }));
         });
